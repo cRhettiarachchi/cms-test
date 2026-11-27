@@ -1,6 +1,6 @@
 # Beachside survey deployment handoff
 
-**27 November 2026 · Resume at the local container smoke test.** The production build passed and the Linux ARM64 image built locally. The container submission and upload test is still pending. No image has been published to ECR and no ECS service has been deployed.
+**27 November 2026 · The local ARM64 container test passed.** The next release step is to commit the libSQL packaging fix and publish an image built from that commit to ECR.
 
 ## Goal and definition of done
 
@@ -10,18 +10,12 @@ The product goal is for Customer Success to publish another survey without an en
 
 ## What is ready
 
-- **Source.** GitHub repo `cRhettiarachchi/cms-test`, branch `main`. The first commit is `cf834d3`. The production scripts, Dockerfile, SQLite migration, and configurable data directory are still local changes.
-- **Build.** Node 24.22.3 completed the production build and TypeScript check. Docker built `beachside-survey:smoke` in the `colima-beachside` context from an internal-drive copy. Buildx hit a macOS metadata error on the external drive.
+- **Source.** The internal clone is at `~/Documents/projects/cms-test`. Commit `114395d` on `main` includes the production scripts, Dockerfile, SQLite migration, and configurable data directory.
+- **Build and test.** The image built from `114395d` returned HTTP 500 because the standalone output omitted the native libSQL driver. The fix in `demo/next.config.mjs` includes the Linux driver in the build. A signed-out browser submitted a survey with zero hours and a PNG to the rebuilt ARM64 container. Staff API checks confirmed the same submission ID, upload question, media ID, and image bytes before and after replacing the container on the same volume.
 - **AWS.** CLI profile `personal` last authenticated as IAM user `beachside-survey-deployer` in account `977324179069`, region `ap-northeast-1`. Its deployment permissions cover creating and pushing to the `beachside-survey` ECR repository in Tokyo. That repository was absent at the last check. ECS deployment permissions are pending.
 
 ## Resume from the internal drive
 
-1. Open the internal clone (suggested path `~/Development/cms-test`). Check `git status` and whether `demo/Dockerfile` exists. For a clean clone of `cf834d3`, run the following from the repo root. The patch was verified against that commit. If macOS has cleared it, the edited originals are in `/Volumes/CORSAIR/Development/beachside-survey-handoff`.
-
-   ```sh
-   patch=/private/tmp/beachside-release.6gi46KaK/deployment.patch
-   git apply --check "$patch" && git apply --whitespace=nowarn "$patch"
-   ```
-
-2. Run `docker --context colima-beachside ps -a` to check whether the interrupted run created `survey-smoke-6gi46`. Test locally with a runtime `PAYLOAD_SECRET` and a named volume mounted at `/app/data`. Open `/forms/1` signed out, submit synthetic answers and an image, then verify the answers and linked image in `/admin/collections/form-submissions`. Replace the container using the same volume and secret and verify the entry again.
-3. After the test passes, commit the deployment files. Build from that commit, tag the image with its SHA, push it to ECR using `--profile personal`, and record the digest. The next milestone is provisioning the Fargate service, durable storage, and GitHub Actions release workflow.
+1. Commit the verified packaging fix. Build the Linux ARM64 image from that commit and tag it with its Git SHA.
+2. Push the image to the private `beachside-survey` ECR repository in Tokyo using `--profile personal` and record the digest.
+3. Configure PostgreSQL and private S3 storage, then provision the Fargate service and GitHub Actions release workflow. Verify persistence again after replacing a Fargate task.
