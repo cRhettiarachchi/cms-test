@@ -1,0 +1,26 @@
+{
+  "name": "payload-form-builder-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 3217"
+  },
+  "dependencies": {
+    "@payloadcms/db-sqlite": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/plugin-form-builder": "3.94.2",
+    "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/ui": "3.94.2",
+    "payload": "3.94.2",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "graphql": "^16.8.1",
+    "sharp": "0.35.4",
+    "typescript": "5.7.3",
+    "@types/node": "22.19.9",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3"
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Use Case Sheet",
+    "fields": [
+      {
+        "name": "brand",
+        "label": "Brand",
+        "required": true,
+        "blockType": "text"
+      },
+      {
+        "name": "market",
+        "label": "Market",
+        "blockType": "text"
+      },
+      {
+        "name": "hoursSaved",
+        "label": "Hours saved",
+        "blockType": "number"
+      },
+      {
+        "name": "deliverables",
+        "label": "Deliverables produced",
+        "blockType": "number"
+      },
+      {
+        "name": "image",
+        "label": "image",
+        "uploadCollection": "media",
+        "mimeTypes": [],
+        "blockType": "upload"
+      }
+    ],
+    "submitButtonLabel": "Submit",
+    "confirmationType": "message",
+    "confirmationMessage": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "Thanks for sharing your results.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "redirect": {},
+    "_status": "published"
+  }
+]
