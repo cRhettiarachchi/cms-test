@@ -1,6 +1,7 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 
 export default withPayload({
+  output: process.env.BUILD_CONTAINER === '1' ? 'standalone' : undefined,
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
   webpack(config) {

@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!next.config.mjs
+!tsconfig.json
+!payload-types.ts
+!src/
+!fixtures/
+**/._*
