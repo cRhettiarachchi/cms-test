@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private PostgreSQL instance and credentials for the Beachside survey in Tokyo.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC shared by the survey application and database.
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Database subnets in that VPC spanning at least two availability zones.
+  EngineVersion:
+    Type: String
+    Default: '17'
+    AllowedPattern: '17(\.[0-9]+)?'
+    Description: PostgreSQL 17 version available for db.t4g.micro in Tokyo.
+
+Resources:
+  ApplicationGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Attach to survey workloads that need database access.
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+        - { Key: Name, Value: beachside-survey-db-client }
+  DatabaseGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow PostgreSQL connections from survey clients.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt ApplicationGroup.GroupId
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+        - { Key: Name, Value: beachside-survey-db }
+  DatabaseSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Beachside survey database placement.
+      DBSubnetGroupName: beachside-survey-db
+      SubnetIds: !Ref SubnetIds
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+  AdminSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: beachside-survey/db-admin
+      Description: Survey database owner for initial provisioning.
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"survey_admin"}'
+        GenerateStringKey: password
+        PasswordLength: 48
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: beachside-survey/db-app
+      Description: Payload login for the dedicated survey database.
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"survey_app"}'
+        GenerateStringKey: password
+        PasswordLength: 48
+        ExcludePunctuation: true
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: beachside-survey
+      DBName: beachside
+      Engine: postgres
+      EngineVersion: !Ref EngineVersion
+      EngineLifecycleSupport: open-source-rds-extended-support-disabled
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      PubliclyAccessible: false
+      MultiAZ: false
+      AutoMinorVersionUpgrade: true
+      BackupRetentionPeriod: 7
+      DeletionProtection: true
+      CopyTagsToSnapshot: true
+      MasterUsername: survey_admin
+      MasterUserPassword: !Sub '{{resolve:secretsmanager:${AdminSecret}:SecretString:password}}'
+      DBSubnetGroupName: !Ref DatabaseSubnets
+      VPCSecurityGroups: [!GetAtt DatabaseGroup.GroupId]
+      Tags:
+        - { Key: Project, Value: beachside-survey-db }
+
+Outputs:
+  DatabaseHost:
+    Description: Private endpoint for PGHOST.
+    Value: !GetAtt Database.Endpoint.Address
+  DatabaseName:
+    Description: Database name for PGDATABASE.
+    Value: beachside
+  ClientSecurityGroup:
+    Description: Security group for the application and migration task.
+    Value: !GetAtt ApplicationGroup.GroupId
+  AdminSecretArn:
+    Description: Credentials used to bootstrap the application login from inside the VPC.
+    Value: !Ref AdminSecret
+  AppSecretArn:
+    Description: Source of the application's PGUSER and PGPASSWORD after bootstrap.
+    Value: !Ref AppSecret

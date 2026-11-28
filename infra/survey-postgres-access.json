@@ -1,0 +1,94 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InspectTokyoNetworkAndPostgresOptions",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAccountAttributes", "ec2:DescribeAvailabilityZones", "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroups", "ec2:DescribeSecurityGroupRules", "ec2:DescribeSubnets",
+        "ec2:DescribeVpcAttribute", "ec2:DescribeVpcs",
+        "rds:DescribeDBEngineVersions", "rds:DescribeOrderableDBInstanceOptions",
+        "secretsmanager:GetRandomPassword"
+      ],
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "ap-northeast-1" } }
+    },
+    {
+      "Sid": "CreateAndInspectSurveyStack",
+      "Effect": "Allow",
+      "Action": ["cloudformation:CreateStack", "cloudformation:DescribeStacks", "cloudformation:DescribeStackEvents", "cloudformation:ListStackResources"],
+      "Resource": "arn:aws:cloudformation:ap-northeast-1:977324179069:stack/beachside-survey-db/*"
+    },
+    {
+      "Sid": "CreatePrivateSurveyDatabase",
+      "Effect": "Allow",
+      "Action": "rds:CreateDBInstance",
+      "Resource": [
+        "arn:aws:rds:ap-northeast-1:977324179069:db:beachside-survey",
+        "arn:aws:rds:ap-northeast-1:977324179069:subgrp:beachside-survey-db",
+        "arn:aws:rds:ap-northeast-1:977324179069:pg:default.postgres17",
+        "arn:aws:rds:ap-northeast-1:977324179069:og:default:postgres-17"
+      ],
+      "Condition": { "Bool": { "rds:PubliclyAccessible": "false" } }
+    },
+    {
+      "Sid": "InspectAndTagSurveyDatabase",
+      "Effect": "Allow",
+      "Action": ["rds:DescribeDBInstances", "rds:DescribeDBSubnetGroups", "rds:AddTagsToResource", "rds:ListTagsForResource"],
+      "Resource": [
+        "arn:aws:rds:ap-northeast-1:977324179069:db:beachside-survey",
+        "arn:aws:rds:ap-northeast-1:977324179069:subgrp:beachside-survey-db"
+      ]
+    },
+    {
+      "Sid": "ManageSurveySubnetGroup",
+      "Effect": "Allow",
+      "Action": ["rds:CreateDBSubnetGroup", "rds:DeleteDBSubnetGroup"],
+      "Resource": "arn:aws:rds:ap-northeast-1:977324179069:subgrp:beachside-survey-db"
+    },
+    {
+      "Sid": "CreateTaggedSurveySecurityGroups",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": "arn:aws:ec2:ap-northeast-1:977324179069:security-group/*",
+      "Condition": { "StringEquals": { "aws:RequestTag/Project": "beachside-survey-db" } }
+    },
+    {
+      "Sid": "PlaceSurveyGroupsInTokyoVpc",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": "arn:aws:ec2:ap-northeast-1:977324179069:vpc/*"
+    },
+    {
+      "Sid": "TagSurveyGroupsAtCreation",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": "arn:aws:ec2:ap-northeast-1:977324179069:security-group/*",
+      "Condition": { "StringEquals": { "ec2:CreateAction": "CreateSecurityGroup", "aws:RequestTag/Project": "beachside-survey-db" } }
+    },
+    {
+      "Sid": "ConfigureSurveyGroups",
+      "Effect": "Allow",
+      "Action": ["ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress", "ec2:DeleteSecurityGroup"],
+      "Resource": "arn:aws:ec2:ap-northeast-1:977324179069:security-group/*",
+      "Condition": { "StringEquals": { "ec2:ResourceTag/Project": "beachside-survey-db" } }
+    },
+    {
+      "Sid": "ProvisionSurveyDatabaseSecrets",
+      "Effect": "Allow",
+      "Action": ["secretsmanager:CreateSecret", "secretsmanager:DescribeSecret", "secretsmanager:TagResource", "secretsmanager:GetSecretValue"],
+      "Resource": [
+        "arn:aws:secretsmanager:ap-northeast-1:977324179069:secret:beachside-survey/db-admin-??????",
+        "arn:aws:secretsmanager:ap-northeast-1:977324179069:secret:beachside-survey/db-app-??????"
+      ]
+    },
+    {
+      "Sid": "CreateRdsServiceRoleIfMissing",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "arn:aws:iam::977324179069:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS",
+      "Condition": { "StringEquals": { "iam:AWSServiceName": "rds.amazonaws.com" } }
+    }
+  ]
+}

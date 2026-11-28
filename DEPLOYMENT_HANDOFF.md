@@ -1,6 +1,10 @@
 # Beachside survey deployment handoff
 
-**27 November 2026 · The local ARM64 container test passed.** The next release step is to commit the libSQL packaging fix and publish an image built from that commit to ECR.
+**27 November 2026 · Published to private ECR in Tokyo.** The Linux ARM64 image for signed commit `98fb28e866875428a3b44847e6808a80cf8b40dd` passed the local container test. ECR confirmed the digest below for the full commit tag.
+
+```text
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:166a33a91a6eff2a81b742b957d492eaca68d9486f064ba0f942ab7ea12f6b5a
+```
 
 ## Goal and definition of done
 
@@ -12,10 +16,55 @@ The product goal is for Customer Success to publish another survey without an en
 
 - **Source.** The internal clone is at `~/Documents/projects/cms-test`. Commit `114395d` on `main` includes the production scripts, Dockerfile, SQLite migration, and configurable data directory.
 - **Build and test.** The image built from `114395d` returned HTTP 500 because the standalone output omitted the native libSQL driver. The fix in `demo/next.config.mjs` includes the Linux driver in the build. A signed-out browser submitted a survey with zero hours and a PNG to the rebuilt ARM64 container. Staff API checks confirmed the same submission ID, upload question, media ID, and image bytes before and after replacing the container on the same volume.
-- **AWS.** CLI profile `personal` last authenticated as IAM user `beachside-survey-deployer` in account `977324179069`, region `ap-northeast-1`. Its deployment permissions cover creating and pushing to the `beachside-survey` ECR repository in Tokyo. That repository was absent at the last check. ECS deployment permissions are pending.
+- **AWS.** CLI profile `personal` authenticated as IAM user `beachside-survey-deployer` in account `977324179069` and published the image to the `beachside-survey` repository in `ap-northeast-1`. The repository uses immutable tags. ECS deployment permissions are pending.
+
+## Run the local app with S3 uploads
+
+The local app uses the private Tokyo bucket `beachside-survey-uploads-977324179069-ap-northeast-1` for the `media` collection. SQLite stores the submission and its link to the media record. The image published to ECR above predates this S3 integration.
+
+**Verified against AWS.** The `personal` profile created the bucket as `beachside-survey-deployer`. All four Block Public Access settings are on, ownership is bucket-owner-enforced, and default encryption is SSE-S3 (AES-256). The [survey uploads IAM policy](infra/survey-uploads-access.json) scopes file operations to `media/`.
+
+A signed-out submission to the local development server uploaded a synthetic PNG. Staff retrieved the same bytes through Payload, and a direct S3 read confirmed the stored contents. Anonymous downloads were denied through both Payload and S3. Deleting the test upload through Payload removed the S3 object.
+
+For a database that already has disk uploads, copy those files under `media/` using their existing filenames before switching storage. This clone had no existing files to migrate.
+
+The gitignored `demo/.env` in this clone includes the following settings alongside its existing `PAYLOAD_SECRET`. The AWS SDK reads credentials from the named profile.
+
+```dotenv
+S3_BUCKET=beachside-survey-uploads-977324179069-ap-northeast-1
+AWS_REGION=ap-northeast-1
+AWS_PROFILE=personal
+```
+
+Leaving `S3_BUCKET` unset selects disk storage. [Payload S3 adapter](https://payloadcms.com/docs/upload/storage-adapters#s3-storage)
+
+## Connect the survey app to PostgreSQL
+
+On 28 November 2026, the Tokyo CloudShell VPC environment `survey-setup` connected to the private RDS instance and ran the [login bootstrap](infra/survey-postgres-bootstrap.sql). A separate connection authenticated as `survey_app` to `beachside` over TLS 1.3 with hostname verification. The login has permission to create tables in the public schema. The initial Payload migration created all 41 tables in one test transaction. That transaction was rolled back, leaving the first production app startup to apply and record the migration and seed the survey.
+
+Run the app in VPC `vpc-086322435608f8671` with the client security group `sg-07ed480105b09949c`. Configure the following environment variables on the survey task. Inject `PGPASSWORD` from the `password` field of the Secrets Manager secret `beachside-survey/db-app`. The production build includes the Tokyo RDS CA bundle.
+
+```dotenv
+PGHOST=beachside-survey.cvey4qqk8hse.ap-northeast-1.rds.amazonaws.com
+PGPORT=5432
+PGDATABASE=beachside
+PGUSER=survey_app
+```
+
+## PostgreSQL costs and shutdown
+
+The Tokyo CloudFormation stack `beachside-survey-db` created the private RDS instance `beachside-survey`. At 730 running hours, the on-demand estimate is US$18.25 for the instance, $2.76 for 20 GiB of gp3 storage, and $0.80 for two Secrets Manager secrets. The total is about **$0.72 per day or $21.81 per month**, before credits, tax, and any additional usage or billable backups. RDS charges for running time even when the survey receives no traffic. [Tokyo RDS rates](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-northeast-1/index.json) · [Tokyo Secrets Manager rates](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/current/ap-northeast-1/index.json)
+
+**Pause for up to seven days.** Using an AWS console identity with permission to stop the instance, open **Tokyo → RDS → Databases → beachside-survey → Actions → Stop temporarily**. The survey cannot access PostgreSQL while it is stopped. Compute charges pause. Storage and the two secrets still cost about $0.12 per day together, plus any billable backups. Choose **Actions → Start** to resume early. AWS automatically restarts the instance after seven consecutive days. [AWS temporary stop guide](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html)
+
+**Retire the database permanently.** Use an administrator or another identity with cleanup permissions. The survey deployer policy is scoped to provisioning. All steps below apply to the survey database in Tokyo.
+
+1. Take the survey offline if it is running. Detach the survey client security group from any ECS tasks or CloudShell VPC environment using it so CloudFormation can remove it.
+2. In **RDS → Databases → beachside-survey → Modify**, turn off **Deletion protection**, continue, and apply immediately. Then in **CloudFormation → Stacks → beachside-survey-db**, choose **Delete** and wait for `DELETE_COMPLETE`. The stack takes a final snapshot. [RDS deletion guide](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html) · [CloudFormation snapshot behavior](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html)
+3. A snapshot lets you restore survey records later and can incur storage charges. When you are ready to give up recovery, delete the survey's final and other manual snapshots under **RDS → Snapshots → Manual**, and any remaining copies under **Automated backups → Retained**. [RDS backup charges after deletion](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html)
+4. The stack retains `beachside-survey/db-admin` and `beachside-survey/db-app`. In **Secrets Manager**, open each secret, choose **Actions → Delete secret**, and schedule deletion. AWS stops charging for a secret once deletion is scheduled. The S3 uploads bucket and ECR image have separate billing. [Secrets Manager deletion guide](https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_delete-secret.html)
 
 ## Resume from the internal drive
 
-1. Commit the verified packaging fix. Build the Linux ARM64 image from that commit and tag it with its Git SHA.
-2. Push the image to the private `beachside-survey` ECR repository in Tokyo using `--profile personal` and record the digest.
-3. Configure PostgreSQL and private S3 storage, then provision the Fargate service and GitHub Actions release workflow. Verify persistence again after replacing a Fargate task.
+1. Publish the PostgreSQL and S3 application revision to ECR and record its image digest. The previously published image uses SQLite and disk uploads.
+2. Provision the Fargate service using that digest and verify persistence after replacing a task. Automate subsequent releases with GitHub Actions.

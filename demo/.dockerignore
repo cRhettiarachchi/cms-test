@@ -6,4 +6,5 @@
 !payload-types.ts
 !src/
 !fixtures/
+!certs/
 **/._*

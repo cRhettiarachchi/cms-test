@@ -1,13 +1,19 @@
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { buildConfig, type RequiredDataFromCollectionSlug } from 'payload'
 import formTemplates from '../fixtures/use-case-sheet.json'
-import { migrations } from './migrations'
+import { migrations as sqliteMigrations } from './migrations'
+import { migrations as postgresMigrations } from './migrations-postgres'
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 
 const dataDir = path.resolve(process.env.SURVEY_DATA_DIR || '.')
+const s3Bucket = process.env.S3_BUCKET
+const usePostgres = Boolean(process.env.PGHOST) || process.env.NODE_ENV === 'production'
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET!,
@@ -15,10 +21,23 @@ export default buildConfig({
     user: 'users',
     importMap: { baseDir: path.resolve('src'), importMapFile: path.resolve('src/app/admin/importMap.js') },
   },
-  db: sqliteAdapter({
-    client: { url: 'file:' + path.join(dataDir, 'survey-demo.sqlite') },
-    prodMigrations: migrations,
-  }),
+  db: usePostgres
+    ? postgresAdapter({
+        pool: {
+          ssl: {
+            ca: readFileSync(process.env.PGSSLROOTCERT || path.resolve('certs/ap-northeast-1-bundle.pem'), 'utf8'),
+            rejectUnauthorized: true,
+          },
+        },
+        disableCreateDatabase: true,
+        migrationDir: path.resolve('src/migrations-postgres'),
+        prodMigrations: postgresMigrations,
+        push: false,
+      })
+    : sqliteAdapter({
+        client: { url: 'file:' + path.join(dataDir, 'survey-demo.sqlite') },
+        prodMigrations: sqliteMigrations,
+      }),
   editor: lexicalEditor(),
   sharp,
   collections: [
@@ -39,6 +58,13 @@ export default buildConfig({
         access: { read: ({ req }) => req.user ? true : { _status: { equals: 'published' } } },
         admin: { preview: (doc) => doc.id && doc._status === 'published' ? '/forms/' + doc.id : null },
       },
+    }),
+    s3Storage({
+      enabled: Boolean(s3Bucket),
+      alwaysInsertFields: true,
+      bucket: s3Bucket ?? '',
+      collections: { media: { prefix: 'media' } },
+      config: { region: process.env.AWS_REGION },
     }),
   ],
   onInit: async (payload) => {
