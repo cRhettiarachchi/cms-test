@@ -1,9 +1,9 @@
 # Beachside survey deployment handoff
 
-**27 November 2026 · Published to private ECR in Tokyo.** The Linux ARM64 image for signed commit `98fb28e866875428a3b44847e6808a80cf8b40dd` passed the local container test. ECR confirmed the digest below for the full commit tag.
+**28 November 2026 · PostgreSQL and S3 image published to private ECR in Tokyo.** The immutable tag is the signed source commit `60cc99712d6f0b861359bd368dd94217de82fb33`. ECR returned the same manifest and image configuration as the tested Linux ARM64 image. Use this digest for the ECS task.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:166a33a91a6eff2a81b742b957d492eaca68d9486f064ba0f942ab7ea12f6b5a
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:32530363e7914c0d21826e4f3d4ad8f68b83c6a6c63d4c4ca703a5017c7a3809
 ```
 
 ## Goal and definition of done
@@ -15,12 +15,13 @@ The product goal is for Customer Success to publish another survey without an en
 ## What is ready
 
 - **Source.** The internal clone is at `~/Documents/projects/cms-test`. Commit `114395d` on `main` includes the production scripts, Dockerfile, SQLite migration, and configurable data directory.
-- **Build and test.** The image built from `114395d` returned HTTP 500 because the standalone output omitted the native libSQL driver. The fix in `demo/next.config.mjs` includes the Linux driver in the build. A signed-out browser submitted a survey with zero hours and a PNG to the rebuilt ARM64 container. Staff API checks confirmed the same submission ID, upload question, media ID, and image bytes before and after replacing the container on the same volume.
+- **Release test.** The published image connected to a disposable PostgreSQL 17.12 instance over verified TLS, applied the migration, and created all 41 tables. A signed-out respondent submitted zero hours and a PNG. PostgreSQL stored the answer and media link, and an S3 emulator stored the image. After replacing the app container, the staff login could read the original answers and image bytes. The migration and survey seed each ran once.
+- **Previous SQLite release.** ECR tag `98fb28e866875428a3b44847e6808a80cf8b40dd` used SQLite and disk uploads. Its digest was `sha256:166a33a91a6eff2a81b742b957d492eaca68d9486f064ba0f942ab7ea12f6b5a`.
 - **AWS.** CLI profile `personal` authenticated as IAM user `beachside-survey-deployer` in account `977324179069` and published the image to the `beachside-survey` repository in `ap-northeast-1`. The repository uses immutable tags. ECS deployment permissions are pending.
 
 ## Run the local app with S3 uploads
 
-The local app uses the private Tokyo bucket `beachside-survey-uploads-977324179069-ap-northeast-1` for the `media` collection. SQLite stores the submission and its link to the media record. The image published to ECR above predates this S3 integration.
+The local app uses the private Tokyo bucket `beachside-survey-uploads-977324179069-ap-northeast-1` for the `media` collection. Local development uses SQLite by default. The published image uses PostgreSQL in production and takes the upload bucket from `S3_BUCKET`.
 
 **Verified against AWS.** The `personal` profile created the bucket as `beachside-survey-deployer`. All four Block Public Access settings are on, ownership is bucket-owner-enforced, and default encryption is SSE-S3 (AES-256). The [survey uploads IAM policy](infra/survey-uploads-access.json) scopes file operations to `media/`.
 
@@ -66,5 +67,5 @@ The Tokyo CloudFormation stack `beachside-survey-db` created the private RDS ins
 
 ## Resume from the internal drive
 
-1. Publish the PostgreSQL and S3 application revision to ECR and record its image digest. The previously published image uses SQLite and disk uploads.
-2. Provision the Fargate service using that digest and verify persistence after replacing a task. Automate subsequent releases with GitHub Actions.
+1. Provision the ARM64 Fargate service with the digest above, the private database settings, and the S3 bucket. When Payload first connects to RDS, it applies the migration and seeds the survey.
+2. Verify that a submission and attachment persist after replacing a task. Automate subsequent releases with GitHub Actions.
