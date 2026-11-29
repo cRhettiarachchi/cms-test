@@ -1,0 +1,168 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Beachside survey on ARM64 Fargate with managed HTTPS in Tokyo.
+
+Parameters:
+  OperatorIpv4:
+    Type: String
+    Description: Public IPv4 address of the workstation that will initialize and test the survey.
+    AllowedPattern: '((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
+  ImageDigest:
+    Type: String
+    Default: sha256:99501655c5e8a5ac1a4597276e408c7fe2f1e66e6138982ccf2b53b832ecac58
+    AllowedPattern: 'sha256:[0-9a-f]{64}'
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Default: vpc-086322435608f8671
+  PublicSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Default: subnet-08d40060b7f0e6a64,subnet-082e037ee1e478112
+  DatabaseClientGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+    Default: sg-07ed480105b09949c
+  DatabaseHost:
+    Type: String
+    Default: beachside-survey.cvey4qqk8hse.ap-northeast-1.rds.amazonaws.com
+  DatabaseSecretArn:
+    Type: String
+    Default: arn:aws:secretsmanager:ap-northeast-1:977324179069:secret:beachside-survey/db-app-u4gNc3
+  ExistingPayloadSecretArn:
+    Type: String
+    Default: ''
+    Description: When recreating the stack, pass its previous PayloadSecretArn output to preserve the signing key.
+
+Conditions:
+  GeneratePayloadSecret: !Equals [!Ref ExistingPayloadSecretArn, '']
+
+Resources:
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: beachside-survey
+  PayloadSecret:
+    Type: AWS::SecretsManager::Secret
+    Condition: GeneratePayloadSecret
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: beachside-survey/payload
+      Description: Signing and encryption key for the hosted Beachside Payload app.
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/beachside-survey
+      RetentionInDays: 14
+  IngressGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS from the operator workstation during the survey rehearsal.
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: Project, Value: beachside-survey-ecs }
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: !Sub '${OperatorIpv4}/32'
+  TaskGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Survey application traffic from the HTTPS load balancer.
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: Project, Value: beachside-survey-ecs }
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          SourceSecurityGroupId: !GetAtt IngressGroup.GroupId
+  Gateway:
+    Type: AWS::ECS::Gateway
+    Properties:
+      GatewayName: beachside-survey
+      InfrastructureRoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/beachside-survey-gateway'
+      DeletionProtection: false
+      Configuration:
+        HostSharedAlb:
+          Scheme: internet-facing
+          MaxAlbCount: 1
+          NetworkConfiguration:
+            IpAddressType: ipv4
+            InboundSecurityGroup: !GetAtt IngressGroup.GroupId
+            Subnets: !Ref PublicSubnets
+  GatewayAssociation:
+    Type: AWS::ECS::GatewayClusterAssociations
+    Properties:
+      Cluster: !GetAtt Cluster.Arn
+      Gateway: !GetAtt Gateway.Arn
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    # ECS only supports account-wide deregistration. Keep past revisions available for rollback.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Family: beachside-survey
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      RuntimePlatform: { CpuArchitecture: ARM64, OperatingSystemFamily: LINUX }
+      Cpu: '512'
+      Memory: '1024'
+      ExecutionRoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/beachside-survey-execution'
+      TaskRoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/beachside-survey-task'
+      ContainerDefinitions:
+        - Name: survey
+          Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/beachside-survey@${ImageDigest}'
+          Essential: true
+          PortMappings:
+            - { Name: web, ContainerPort: 3000, Protocol: tcp, AppProtocol: http }
+          Environment:
+            - { Name: PGHOST, Value: !Ref DatabaseHost }
+            - { Name: PGPORT, Value: '5432' }
+            - { Name: PGDATABASE, Value: beachside }
+            - { Name: PGUSER, Value: survey_app }
+            - { Name: S3_BUCKET, Value: !Sub 'beachside-survey-uploads-${AWS::AccountId}-${AWS::Region}' }
+          Secrets:
+            - { Name: PGPASSWORD, ValueFrom: !Sub '${DatabaseSecretArn}:password::' }
+            - Name: PAYLOAD_SECRET
+              ValueFrom: !If [GeneratePayloadSecret, !Ref PayloadSecret, !Ref ExistingPayloadSecretArn]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref 'AWS::Region'
+              awslogs-stream-prefix: ecs
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: GatewayAssociation
+    Properties:
+      ServiceName: beachside-survey
+      Cluster: !GetAtt Cluster.Arn
+      TaskDefinition: !Ref Task
+      LaunchType: FARGATE
+      PlatformVersion: '1.4.0'
+      DesiredCount: 1
+      HealthCheckGracePeriodSeconds: 180
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: { Enable: true, Rollback: true }
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          Subnets: !Ref PublicSubnets
+          SecurityGroups: [!GetAtt TaskGroup.GroupId, !Ref DatabaseClientGroup]
+      GatewayConnectors:
+        - PortName: web
+          Filters: { AccessTypes: [PUBLIC] }
+          HealthCheck: { HealthCheckPath: /api/users/init }
+
+Outputs:
+  ServiceArn:
+    Value: !Ref Service
+  GatewayArn:
+    Value: !GetAtt Gateway.Arn
+  PayloadSecretArn:
+    Description: Persistent Payload signing key retained when the stack is deleted.
+    Value: !If [GeneratePayloadSecret, !Ref PayloadSecret, !Ref ExistingPayloadSecretArn]

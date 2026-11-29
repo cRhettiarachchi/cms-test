@@ -1,0 +1,260 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Admin-owned IAM roles and deployer permissions for the Beachside survey ECS stack.
+Rules:
+  SurveyAccountAndRegion:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::AccountId', '977324179069']
+        AssertDescription: Use the personal AWS account that owns the survey.
+      - Assert: !Equals [!Ref 'AWS::Region', ap-northeast-1]
+        AssertDescription: Create this access stack in Tokyo.
+
+Resources:
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: beachside-survey-execution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref 'AWS::AccountId' }
+              ArnLike: { 'aws:SourceArn': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:*' }
+      Policies:
+        - PolicyName: PullSurveyImageAndLoadConfiguration
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action: ['ecr:BatchCheckLayerAvailability', 'ecr:GetDownloadUrlForLayer', 'ecr:BatchGetImage']
+                Resource: !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/beachside-survey'
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/ecs/beachside-survey:log-stream:*'
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:beachside-survey/db-app-u4gNc3'
+                  - !Sub 'arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:beachside-survey/payload-??????'
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: beachside-survey-task
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { 'aws:SourceAccount': !Ref 'AWS::AccountId' }
+              ArnLike: { 'aws:SourceArn': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:*' }
+      Policies:
+        - PolicyName: SurveyMedia
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['s3:PutObject', 's3:GetObject', 's3:DeleteObject', 's3:AbortMultipartUpload']
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::beachside-survey-uploads-${AWS::AccountId}-${AWS::Region}/media/*'
+                Condition:
+                  StringEquals: { 's3:ResourceAccount': !Ref 'AWS::AccountId' }
+
+  GatewayRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: beachside-survey-gateway
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/AmazonECSInfrastructureRoleForGatewayHostSharedALB'
+
+  StackRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: beachside-survey-cloudformation
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudformation.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ProvisionSurveyECS
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ProvisionSurveyCluster
+                Effect: Allow
+                Action: ['ecs:CreateCluster', 'ecs:DescribeClusters', 'ecs:DeleteCluster', 'ecs:UpdateCluster', 'ecs:UpdateClusterSettings']
+                Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/beachside-survey'
+              - Sid: ProvisionSurveyGateway
+                Effect: Allow
+                Action: ['ecs:CreateGateway', 'ecs:DescribeGateway', 'ecs:UpdateGateway', 'ecs:DeleteGateway']
+                Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:gateway/beachside-survey/*'
+              - Sid: AssociateOnlyWithSurveyCluster
+                Effect: Allow
+                Action: ['ecs:AssociateGatewayWithCluster', 'ecs:DisassociateGatewayFromCluster']
+                Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:gateway/beachside-survey/*'
+                Condition:
+                  ArnEquals: { 'ecs:cluster': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/beachside-survey' }
+              - Sid: ProvisionSurveyService
+                Effect: Allow
+                Action: ['ecs:CreateService', 'ecs:UpdateService', 'ecs:DescribeServices', 'ecs:DeleteService', 'ecs:ListServiceDeployments', 'ecs:DescribeServiceDeployments', 'ecs:StopServiceDeployment']
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/beachside-survey/beachside-survey'
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service-deployment/beachside-survey/beachside-survey/*'
+                Condition:
+                  ArnLikeIfExists: { 'ecs:task-definition': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/beachside-survey:*' }
+              - Sid: RegisterSurveyRevisions
+                Effect: Allow
+                Action: ecs:RegisterTaskDefinition
+                Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/beachside-survey:*'
+              - Sid: TagSurveyResources
+                Effect: Allow
+                Action: ['ecs:TagResource', 'ecs:UntagResource', 'ecs:ListTagsForResource']
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/beachside-survey'
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:gateway/beachside-survey/*'
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/beachside-survey/beachside-survey'
+                  - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/beachside-survey:*'
+              - Sid: ReadRegionalResourceMetadata
+                Effect: Allow
+                Action:
+                  - ecs:DescribeTaskDefinition
+                  - ecs:ListGateways
+                  - ecs:ListGatewayClusterAssociations
+                  - ec2:DescribeInstances
+                  - ec2:DescribeSecurityGroups
+                  - ec2:DescribeSecurityGroupRules
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeVpcs
+                  - logs:DescribeLogGroups
+                  - logs:DescribeIndexPolicies
+                  - logs:DescribeResourcePolicies
+                  - secretsmanager:GetRandomPassword
+                Resource: '*'
+                Condition: { StringEquals: { 'aws:RequestedRegion': !Ref 'AWS::Region' } }
+              - Sid: PassOnlyTaskRoles
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: [!GetAtt TaskRole.Arn, !GetAtt ExecutionRole.Arn]
+                Condition: { StringEquals: { 'iam:PassedToService': ecs-tasks.amazonaws.com } }
+              - Sid: PassOnlyGatewayRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt GatewayRole.Arn
+                Condition: { StringEquals: { 'iam:PassedToService': ecs.amazonaws.com } }
+              - Sid: InspectTaskRoles
+                Effect: Allow
+                Action: iam:GetRole
+                Resource: [!GetAtt TaskRole.Arn, !GetAtt ExecutionRole.Arn]
+              - Sid: InitializeECSIfNeeded
+                Effect: Allow
+                Action: iam:CreateServiceLinkedRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS'
+                Condition: { StringEquals: { 'iam:AWSServiceName': ecs.amazonaws.com } }
+        - PolicyName: ProvisionSurveyNetworkLogsAndSigningKey
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: PlaceGroupsInSurveyVpc
+                Effect: Allow
+                Action: ec2:CreateSecurityGroup
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:vpc/vpc-086322435608f8671'
+              - Sid: CreateSurveyGroups
+                Effect: Allow
+                Action: ec2:CreateSecurityGroup
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*'
+                Condition: { StringEquals: { 'aws:RequestTag/Project': beachside-survey-ecs } }
+              - Sid: SetTagsAtGroupCreation
+                Effect: Allow
+                Action: ec2:CreateTags
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*'
+                Condition: { StringEquals: { 'ec2:CreateAction': CreateSecurityGroup, 'aws:RequestTag/Project': beachside-survey-ecs } }
+              - Sid: ConfigureSurveyGroups
+                Effect: Allow
+                Action:
+                  - ec2:AuthorizeSecurityGroupIngress
+                  - ec2:RevokeSecurityGroupIngress
+                  - ec2:AuthorizeSecurityGroupEgress
+                  - ec2:RevokeSecurityGroupEgress
+                  - ec2:DeleteSecurityGroup
+                  - ec2:CreateTags
+                  - ec2:DeleteTags
+                Resource: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/*'
+                Condition:
+                  StringEquals: { 'ec2:ResourceTag/Project': beachside-survey-ecs }
+                  ArnEquals: { 'ec2:Vpc': !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:vpc/vpc-086322435608f8671' }
+              - Sid: ManageSurveyLogGroup
+                Effect: Allow
+                Action: ['logs:CreateLogGroup', 'logs:DeleteLogGroup', 'logs:PutRetentionPolicy', 'logs:DeleteRetentionPolicy', 'logs:ListTagsForResource', 'logs:TagResource', 'logs:UntagResource', 'logs:GetDataProtectionPolicy']
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/ecs/beachside-survey'
+                  - !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/ecs/beachside-survey:*'
+              - Sid: ManageSurveySigningKey
+                Effect: Allow
+                Action: ['secretsmanager:CreateSecret', 'secretsmanager:DescribeSecret', 'secretsmanager:GetSecretValue', 'secretsmanager:UpdateSecret', 'secretsmanager:TagResource', 'secretsmanager:UntagResource', 'secretsmanager:DeleteSecret']
+                Resource: !Sub 'arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:beachside-survey/payload-??????'
+
+  DeployerAccess:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Deploy the named survey stack and verify its ECS service.
+      Users: [beachside-survey-deployer]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DeploySurveyWithDedicatedRole
+            Effect: Allow
+            Action: ['cloudformation:CreateStack', 'cloudformation:UpdateStack']
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/beachside-survey-ecs/*'
+            Condition: { ArnEquals: { 'cloudformation:RoleArn': !GetAtt StackRole.Arn } }
+          - Sid: InspectSurveyStack
+            Effect: Allow
+            Action: ['cloudformation:DescribeStacks', 'cloudformation:DescribeStackEvents', 'cloudformation:DescribeEvents', 'cloudformation:ListStackResources', 'cloudformation:DescribeStackResource', 'cloudformation:DescribeStackResources']
+            Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/beachside-survey-ecs/*'
+          - Sid: PassOnlySurveyStackRole
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt StackRole.Arn
+            Condition: { StringEquals: { 'iam:PassedToService': cloudformation.amazonaws.com } }
+          - Sid: InspectSurveyRuntime
+            Effect: Allow
+            Action: ['ecs:DescribeClusters', 'ecs:DescribeServices', 'ecs:DescribeTasks', 'ecs:ListGatewayRoutes', 'ecs:DescribeGatewayRoute', 'ecs:ListServiceDeployments', 'ecs:DescribeServiceDeployments']
+            Resource:
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/beachside-survey'
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/beachside-survey/beachside-survey'
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service-deployment/beachside-survey/beachside-survey/*'
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task/beachside-survey/*'
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:gateway/beachside-survey/*'
+              - !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:gateway-route/beachside-survey/*'
+          - Sid: ListTasksInSurveyCluster
+            Effect: Allow
+            Action: ecs:ListTasks
+            Resource: '*'
+            Condition: { ArnEquals: { 'ecs:cluster': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:cluster/beachside-survey' } }
+          - Sid: RedeploySurveyForPersistenceCheck
+            Effect: Allow
+            Action: ecs:UpdateService
+            Resource: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/beachside-survey/beachside-survey'
+            Condition:
+              ArnLikeIfExists: { 'ecs:task-definition': !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:task-definition/beachside-survey:*' }
+          - Sid: ReadSurveyLogs
+            Effect: Allow
+            Action: ['logs:DescribeLogStreams', 'logs:FilterLogEvents', 'logs:GetLogEvents']
+            Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/ecs/beachside-survey:*'
+
+Outputs:
+  StackRoleArn:
+    Description: Pass this role ARN when creating or updating beachside-survey-ecs.
+    Value: !GetAtt StackRole.Arn

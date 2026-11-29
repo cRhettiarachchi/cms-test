@@ -1,0 +1,423 @@
+[
+  {
+    "title": "Campaign Workflow and Impact Review",
+    "fields": [
+      {
+        "blockType": "message",
+        "message": {
+          "root": {
+            "type": "root",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "heading",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "The campaign",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "tag": "h2"
+              },
+              {
+                "type": "paragraph",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Choose one completed campaign or batch of assets. Use that same example throughout the review.",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "blockType": "text",
+        "name": "brand",
+        "label": "Brand or team name",
+        "required": true
+      },
+      {
+        "blockType": "text",
+        "name": "campaign",
+        "label": "Campaign or project name",
+        "required": true
+      },
+      {
+        "blockType": "select",
+        "name": "workType",
+        "label": "What was the main deliverable?",
+        "required": true,
+        "placeholder": "Choose one",
+        "options": [
+          {
+            "label": "Product photography",
+            "value": "product-photography"
+          },
+          {
+            "label": "Paid social creative",
+            "value": "paid-social"
+          },
+          {
+            "label": "E-commerce listings",
+            "value": "ecommerce"
+          },
+          {
+            "label": "Localized campaign assets",
+            "value": "localization"
+          },
+          {
+            "label": "Other",
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "blockType": "textarea",
+        "name": "workflowChange",
+        "label": "Which step changed? Describe how your team did it before and how you do it now.",
+        "required": true
+      },
+      {
+        "blockType": "message",
+        "message": {
+          "root": {
+            "type": "root",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "heading",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Production results",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "tag": "h2"
+              },
+              {
+                "type": "paragraph",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Compare batches of similar size and complexity, such as two sets of ten product images. Count hands-on hours across the team. Enter 0 when the value is zero and leave unknown values blank.",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "blockType": "number",
+        "name": "assetCount",
+        "label": "How many final assets were in the batch you reviewed?",
+        "required": true
+      },
+      {
+        "blockType": "number",
+        "name": "hoursBefore",
+        "label": "Hands-on hours for a comparable batch before the change",
+        "required": false
+      },
+      {
+        "blockType": "number",
+        "name": "hoursAfter",
+        "label": "Hands-on hours for this batch after the change",
+        "required": false
+      },
+      {
+        "blockType": "select",
+        "name": "measurementSource",
+        "label": "Where do those hour totals come from?",
+        "required": false,
+        "placeholder": "Choose one",
+        "options": [
+          {
+            "label": "Time logs for both batches",
+            "value": "logged"
+          },
+          {
+            "label": "A mix of logs and estimates",
+            "value": "mixed"
+          },
+          {
+            "label": "Team estimates",
+            "value": "estimated"
+          },
+          {
+            "label": "We do not have comparable totals",
+            "value": "unknown"
+          }
+        ]
+      },
+      {
+        "blockType": "number",
+        "name": "revisionRounds",
+        "label": "How many rounds of revisions did this batch need?",
+        "required": false
+      },
+      {
+        "blockType": "textarea",
+        "name": "tradeoffs",
+        "label": "What improved, and what took more effort? Give one specific example.",
+        "required": false
+      },
+      {
+        "blockType": "message",
+        "message": {
+          "root": {
+            "type": "root",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "heading",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Supporting evidence",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "tag": "h2"
+              },
+              {
+                "type": "paragraph",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "If you have an example you can share, attach it to the matching question. You can skip either upload.",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "blockType": "upload",
+        "name": "creativeExamples",
+        "label": "Before-and-after examples (PNG or JPEG, up to 2 MiB per image)",
+        "required": false,
+        "uploadCollection": "media",
+        "multiple": true,
+        "maxFileSize": 2097152,
+        "mimeTypes": [
+          {
+            "mimeType": "image/png"
+          },
+          {
+            "mimeType": "image/jpeg"
+          }
+        ]
+      },
+      {
+        "blockType": "upload",
+        "name": "resultsSummary",
+        "label": "Results summary (one PDF, up to 3 MiB)",
+        "required": false,
+        "uploadCollection": "media",
+        "multiple": false,
+        "maxFileSize": 3145728,
+        "mimeTypes": [
+          {
+            "mimeType": "application/pdf"
+          }
+        ]
+      },
+      {
+        "blockType": "message",
+        "message": {
+          "root": {
+            "type": "root",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "heading",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Next steps",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ],
+                "tag": "h2"
+              },
+              {
+                "type": "paragraph",
+                "version": 1,
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "children": [
+                  {
+                    "type": "text",
+                    "version": 1,
+                    "text": "Tell Customer Success where the workflow goes from here. If you would like a follow-up, leave your email and tick the box below.",
+                    "detail": 0,
+                    "format": 0,
+                    "mode": "normal",
+                    "style": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "blockType": "select",
+        "name": "nextStep",
+        "label": "What will your team do next?",
+        "required": true,
+        "placeholder": "Choose one",
+        "options": [
+          {
+            "label": "Repeat the workflow on a similar campaign",
+            "value": "repeat"
+          },
+          {
+            "label": "Try it with another team or market",
+            "value": "expand"
+          },
+          {
+            "label": "Adjust the workflow and test again",
+            "value": "iterate"
+          },
+          {
+            "label": "Pause for now",
+            "value": "pause"
+          },
+          {
+            "label": "Still deciding",
+            "value": "undecided"
+          }
+        ]
+      },
+      {
+        "blockType": "textarea",
+        "name": "supportNeeded",
+        "label": "What would help your team take that next step?",
+        "required": false
+      },
+      {
+        "blockType": "email",
+        "name": "contactEmail",
+        "label": "Work email for follow-up",
+        "required": false
+      },
+      {
+        "blockType": "checkbox",
+        "name": "allowFollowUp",
+        "label": "Customer Success may contact me about this review.",
+        "required": false
+      }
+    ],
+    "submitButtonLabel": "Submit campaign review",
+    "confirmationType": "message",
+    "confirmationMessage": {
+      "root": {
+        "type": "root",
+        "version": 1,
+        "direction": "ltr",
+        "format": "",
+        "indent": 0,
+        "children": [
+          {
+            "type": "paragraph",
+            "version": 1,
+            "direction": "ltr",
+            "format": "",
+            "indent": 0,
+            "children": [
+              {
+                "type": "text",
+                "version": 1,
+                "text": "Thank you for sharing your campaign review. Your results and attachments have been submitted to Customer Success.",
+                "detail": 0,
+                "format": 0,
+                "mode": "normal",
+                "style": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_status": "draft"
+  }
+]

@@ -1,9 +1,11 @@
 # Beachside survey deployment handoff
 
-**28 November 2026 · PostgreSQL and S3 image published to private ECR in Tokyo.** The immutable tag is the signed source commit `60cc99712d6f0b861359bd368dd94217de82fb33`. ECR returned the same manifest and image configuration as the tested Linux ARM64 image. Use this digest for the ECS task.
+**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the JSON import release. Service `beachside-survey` reached steady state with one ARM64 task on revision 2. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
+
+The running image matches the immutable ECR release for signed source commit `8df8c270d7c227d6ca396dd6a20d75cfbf22ba6e`.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:32530363e7914c0d21826e4f3d4ad8f68b83c6a6c63d4c4ca703a5017c7a3809
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:99501655c5e8a5ac1a4597276e408c7fe2f1e66e6138982ccf2b53b832ecac58
 ```
 
 ## Goal and definition of done
@@ -14,10 +16,15 @@ The product goal is for Customer Success to publish another survey without an en
 
 ## What is ready
 
+**JSON form import.** Staff open **Forms → ⋯ → Import Forms**, choose a JSON array shaped like the sample, review the preview, and click **Start Import**. The importer creates drafts, including when the file specifies a published status. [Example JSON](demo/fixtures/use-case-sheet.json)
+
+A browser test against the release image imported two drafts into an upgraded PostgreSQL database. Both were hidden from respondents until published. The original form and staff login survived the upgrade, and a staff-only download matched the uploaded JSON in S3-compatible storage. On ECS revision 2, CloudWatch recorded the completed import migration, the existing survey returned HTTP 200, and anonymous access to the import preview returned HTTP 401.
+
 - **Source.** The internal clone is at `~/Documents/projects/cms-test`. Commit `114395d` on `main` includes the production scripts, Dockerfile, SQLite migration, and configurable data directory.
-- **Release test.** The published image connected to a disposable PostgreSQL 17.12 instance over verified TLS, applied the migration, and created all 41 tables. A signed-out respondent submitted zero hours and a PNG. PostgreSQL stored the answer and media link, and an S3 emulator stored the image. After replacing the app container, the staff login could read the original answers and image bytes. The migration and survey seed each ran once.
+- **Previous release test.** The PostgreSQL image published on 28 November connected to a disposable PostgreSQL 17.12 instance over verified TLS, applied the migration, and created all 41 tables. A signed-out respondent submitted zero hours and a PNG. PostgreSQL stored the answer and media link, and an S3 emulator stored the image. After replacing the app container, the staff login could read the original answers and image bytes. The migration and survey seed each ran once.
+- **Hosted test.** Signed-out submission 1 returned the zero-hours answer and linked the image question to media 1. Anonymous reads of the submission and file returned HTTP 403. ECS replaced task `8c525f1c65764445b52e2d032f8cf778` with `ccfec978d8d440ff84998d9fd6798255`. The replacement served the original published form with the same creation timestamp, and the private S3 object matched the submitted PNG byte-for-byte. First-staff setup subsequently completed. The remaining check is to open [submission 1 in Payload](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin/collections/form-submissions/1) as staff and open its linked image.
 - **Previous SQLite release.** ECR tag `98fb28e866875428a3b44847e6808a80cf8b40dd` used SQLite and disk uploads. Its digest was `sha256:166a33a91a6eff2a81b742b957d492eaca68d9486f064ba0f942ab7ea12f6b5a`.
-- **AWS.** CLI profile `personal` authenticated as IAM user `beachside-survey-deployer` in account `977324179069` and published the image to the `beachside-survey` repository in `ap-northeast-1`. The repository uses immutable tags. ECS deployment permissions are pending.
+- **AWS.** CLI profile `personal` authenticated as IAM user `beachside-survey-deployer` in account `977324179069` and published the image to the `beachside-survey` repository in `ap-northeast-1`. The repository uses immutable tags. The administrator granted ECS deployment permissions through the access stack on 29 November.
 
 ## Run the local app with S3 uploads
 
@@ -67,5 +74,51 @@ The Tokyo CloudFormation stack `beachside-survey-db` created the private RDS ins
 
 ## Resume from the internal drive
 
-1. Provision the ARM64 Fargate service with the digest above, the private database settings, and the S3 bucket. When Payload first connects to RDS, it applies the migration and seeds the survey.
-2. Verify that a submission and attachment persist after replacing a task. Automate subsequent releases with GitHub Actions.
+**29 November 2026.** The Tokyo ECR digest matches the release above, RDS reports `available`, and all four S3 public-access blocks are enabled. After the administrator created `beachside-survey-ecs-access`, the existing `personal` profile could inspect the survey cluster and start the `beachside-survey-ecs` workload stack with its dedicated CloudFormation role.
+
+### Grant deployment access once
+
+As an administrator in account `977324179069`, open CloudFormation in Tokyo and choose **Create stack → With new resources (standard)**. Choose **Choose an existing template → Upload a template file** and select [survey-ecs-access.yaml](infra/survey-ecs-access.yaml). Name the stack `beachside-survey-ecs-access`, keep the defaults, acknowledge creation of IAM resources with custom names, and submit. Wait for `CREATE_COMPLETE`. The template creates four service roles and attaches a managed policy to the existing IAM user `beachside-survey-deployer`.
+
+The user can create and update the Tokyo workload stack with the designated CloudFormation service role, inspect deployment status and logs, and replace tasks on the survey service. The administrator owns the access stack and its roles. Keep it in place while the workload runs. [CloudFormation service roles](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html)
+
+### Launch the ECS rehearsal
+
+The [ECS template](infra/survey-ecs.yaml) runs one ARM64 Fargate task with 0.5 vCPU and 1 GiB of memory. Its execution role reads the two application secrets. Its task role can access the survey bucket's `media/` prefix. ECS Gateway supplies the HTTPS hostname and certificate. The load balancer accepts traffic from one workstation IPv4 address for first-staff setup and synthetic testing. The task uses a public IP for outbound access and accepts application traffic from the load balancer. Fargate, the load balancer, public IPv4 addresses, Secrets Manager and logs incur charges. [ECS Gateway](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/gateway-overview.html)
+
+After the access stack completes, run the following from the repository root. Include the dedicated service role on every create and update request. The template defaults to the verified database, image, VPC and subnets.
+
+```sh
+export AWS_PROFILE=personal
+survey_operator_ip=$(curl -4fsS https://checkip.amazonaws.com) &&
+aws cloudformation create-stack --region ap-northeast-1 \
+  --stack-name beachside-survey-ecs --template-body file://infra/survey-ecs.yaml \
+  --role-arn arn:aws:iam::977324179069:role/beachside-survey-cloudformation \
+  --parameters "ParameterKey=OperatorIpv4,ParameterValue=$survey_operator_ip" \
+  --tags Key=Project,Value=beachside-survey-ecs
+aws cloudformation wait stack-create-complete --region ap-northeast-1 --stack-name beachside-survey-ecs
+```
+
+Once the stack completes, look up the active route from the same workstation:
+
+```sh
+survey_route=$(aws ecs list-gateway-routes --region ap-northeast-1 \
+  --gateway beachside-survey --cluster beachside-survey --service beachside-survey \
+  --status ACTIVE --query 'gatewayRoutes[0].gatewayRouteArn' --output text)
+aws ecs describe-gateway-route --region ap-northeast-1 --gateway-route-arn "$survey_route" \
+  --query 'gatewayRoute.serviceUrl' --output text
+```
+
+Open `/admin` on that hostname and create the first staff account. Open `/forms/1` signed out, submit a uniquely labeled synthetic answer with a PNG, and verify the question, answer and attachment as staff. Record the running task ARN, then replace it:
+
+```sh
+aws ecs list-tasks --region ap-northeast-1 --cluster beachside-survey --service-name beachside-survey
+aws ecs update-service --region ap-northeast-1 --cluster beachside-survey \
+  --service beachside-survey --force-new-deployment --query 'service.serviceName'
+aws ecs wait services-stable --region ap-northeast-1 --cluster beachside-survey --services beachside-survey
+aws ecs list-tasks --region ap-northeast-1 --cluster beachside-survey --service-name beachside-survey
+```
+
+Confirm the task ARN changed, then reopen the submission and download the same file as staff. Check that a signed-out request for the attachment is denied. The public-upload requirements for a wider rollout are in [HANDOFF.md](HANDOFF.md).
+
+To retire the compute rehearsal, use an administrator identity, save the `PayloadSecretArn` stack output, and delete `beachside-survey-ecs`. The database and uploads belong to separate resources. Task definition revisions are retained for rollback. To recreate the service against the same database, pass the saved ARN as `ExistingPayloadSecretArn`.
