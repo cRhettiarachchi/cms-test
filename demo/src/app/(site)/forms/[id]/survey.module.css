@@ -21,11 +21,16 @@
 .page, .page * { box-sizing: border-box; }
 .content { max-width: 760px; margin-inline: auto; }
 
+.topBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.languages { display: flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.languages a { display: grid; align-items: center; min-height: 36px; padding-inline: 11px; color: var(--soft); font-size: 14px; text-decoration: none; border-radius: 5px; }
+.languages a[aria-current] { background: var(--line); color: var(--ink); }
+.languages a:hover { color: var(--ink); }
+
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
   font: 500 35px/1 var(--serif);
   letter-spacing: -.06em;
 }
@@ -242,7 +247,8 @@
 
 @media (max-width: 520px) {
   .page { padding-inline: 12px; --inset: 18px; }
-  .brand { margin: 0 6px 16px; font-size: 32px; }
+  .topBar { margin: 0 6px 16px; }
+  .brand { font-size: 32px; }
   .cover { grid-template-columns: minmax(0, 1fr) 28%; gap: 2px; min-height: 124px; }
   .card { gap: 20px; }
   .actions button { width: 100%; }

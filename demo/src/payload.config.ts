@@ -3,6 +3,7 @@ import path from 'node:path'
 import { buildConfig, type Field, type RequiredDataFromCollectionSlug } from 'payload'
 import formTemplates from '../fixtures/use-case-sheet.json'
 import { formImport } from './form-import'
+import { surveyHref } from './survey-locale'
 import { migrations as sqliteMigrations } from './migrations'
 import { upgradeDevSqlite } from './migrations/support/upgrade-dev-sqlite'
 import { migrations as postgresMigrations } from './migrations-postgres'
@@ -85,7 +86,11 @@ export default buildConfig({
         fields: ({ defaultFields }) => defaultFields.map(localizeFormCopy),
         versions: { drafts: true },
         access: { read: ({ req }) => req.user ? true : { _status: { equals: 'published' } } },
-        admin: { preview: (doc) => doc.id && doc._status === 'published' ? '/forms/' + doc.id : null },
+        admin: {
+          preview: (doc, { locale }) => doc.id && doc._status === 'published'
+            ? surveyHref(String(doc.id), locale === 'ja' ? 'ja' : 'en')
+            : null,
+        },
       },
     }),
     formImport,
