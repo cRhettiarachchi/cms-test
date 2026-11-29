@@ -5,6 +5,7 @@ import type { Form } from '@payloadcms/plugin-form-builder/types'
 import { RespondentForm } from './respondent-form'
 
 export const dynamic = 'force-dynamic'
+export const metadata = { title: 'test' }
 
 export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

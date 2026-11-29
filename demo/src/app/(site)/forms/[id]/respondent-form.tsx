@@ -9,13 +9,13 @@ import { countAnswered, responseFields } from './survey-progress'
 
 function Question({ field }: { field: FormFieldBlock }) {
   if (field.blockType === 'message') {
-    return <RichText data={field.message as SerializedEditorState} />
+    return <div className={styles.message}><RichText data={field.message as SerializedEditorState} /></div>
   }
 
   const props = { name: field.name, required: field.required, id: 'q-' + field.name }
-  const label = (field.label || field.name) + (field.required ? ' *' : '')
+  const label = <>{field.label || field.name}{field.required && <span className={styles.required}>Required</span>}</>
   if (field.blockType === 'checkbox') {
-    return <label className={styles.checkbox}><input {...props} type="checkbox" defaultChecked={field.defaultValue} />{label}</label>
+    return <label className={styles.choice}><input {...props} type="checkbox" defaultChecked={field.defaultValue} /><span>{label}</span></label>
   }
 
   let input
@@ -27,9 +27,11 @@ function Question({ field }: { field: FormFieldBlock }) {
       {field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
   } else if (field.blockType === 'radio') {
-    return <fieldset><legend>{label}</legend>{field.options.map(option => <label key={option.value} className={styles.checkbox}>
-      <input name={field.name} type="radio" value={option.value} required={field.required} defaultChecked={field.defaultValue === option.value} />{option.label}
-    </label>)}</fieldset>
+    return <fieldset className={styles.radioGroup}><legend>{label}</legend>
+      <div className={styles.choices}>{field.options.map(option => <label key={option.value} className={styles.choice}>
+        <input name={field.name} type="radio" value={option.value} required={field.required} defaultChecked={field.defaultValue === option.value} />{option.label}
+      </label>)}</div>
+    </fieldset>
   } else if (field.blockType === 'textarea') {
     input = <textarea {...props} rows={4} defaultValue={field.defaultValue} />
   } else {
@@ -44,6 +46,7 @@ export function RespondentForm({ form }: { form: Form }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const formElement = useRef<HTMLFormElement>(null)
+  const confirmation = useRef<HTMLDivElement>(null)
   const [answered, setAnswered] = useState(0)
   const total = responseFields(form.fields ?? []).length
 
@@ -55,6 +58,10 @@ export function RespondentForm({ form }: { form: Form }) {
     window.addEventListener('pageshow', update)
     return () => window.removeEventListener('pageshow', update)
   }, [form.fields])
+
+  useEffect(() => {
+    if (complete) confirmation.current?.focus()
+  }, [complete])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -93,24 +100,37 @@ export function RespondentForm({ form }: { form: Form }) {
       setBusy(false)
     }
   }
-  return <main className={styles.page}><section className={styles.card}>
-    <h1>{form.title}</h1>
-    {complete ? <div role="status">{form.confirmationMessage ? <RichText data={form.confirmationMessage} /> : 'Your response was submitted.'}</div> :
-      <form
-        ref={formElement}
-        onSubmit={submit}
-        onChange={event => setAnswered(countAnswered(form.fields ?? [], new FormData(event.currentTarget)))}
-      >
-        {total > 0 && <div className={styles.progress}>
+  return <main className={styles.page}>
+    <div className={styles.content}>
+      <div className={styles.brand}><span className={styles.mark} aria-hidden="true" />test</div>
+      <header className={styles.header}>
+        <div className={styles.cover}>
+          <h1>{form.title}</h1>
+          <div className={styles.stationery} aria-hidden="true" />
+        </div>
+        {!complete && total > 0 && <div className={styles.progress}>
           <div className={styles.progressLabel}>
             <label htmlFor="survey-progress">Form progress</label>
             <span>{answered} of {total} answered</span>
           </div>
           <progress id="survey-progress" max={total} value={answered} aria-valuetext={answered + ' of ' + total + ' questions answered'} />
         </div>}
+      </header>
+      {complete ? <div className={styles.confirmation} role="status" tabIndex={-1} ref={confirmation}>
+        <span className={styles.check} aria-hidden="true">✓</span>
+        {form.confirmationMessage ? <RichText data={form.confirmationMessage} /> : 'Your response was submitted.'}
+      </div> : <form
+        className={styles.card}
+        ref={formElement}
+        onSubmit={submit}
+        onChange={event => setAnswered(countAnswered(form.fields ?? [], new FormData(event.currentTarget)))}
+      >
         {(form.fields ?? []).map((field, index) => <Question key={index} field={field} />)}
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={busy}>{busy ? 'Submitting…' : form.submitButtonLabel || 'Submit'}</button>
+        <div className={styles.actions}>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" disabled={busy}>{busy ? 'Submitting…' : form.submitButtonLabel || 'Submit'}</button>
+        </div>
       </form>}
-  </section></main>
+    </div>
+  </main>
 }
