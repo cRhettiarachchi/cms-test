@@ -1,11 +1,11 @@
 # Beachside survey deployment handoff
 
-**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the English and Japanese admin release. Service `beachside-survey` serves published forms from ARM64 task definition revision 4. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
+**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the bilingual respondent release. Service `beachside-survey` serves published forms from ARM64 task definition revision 5. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
 
-The running image matches the immutable ECR release for signed source commit `b3133472f85f3d4f1e9f245ca478d772ab9bb564`.
+The running image matches the immutable ECR release for signed source commit `a7b87122fd5753e7b728ecd75ce6fb2ce79cb7ca`.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:cf158de13ab56eac7823ae29dd6a3c7898a1a0e3b5656f3f647485faab42c35c
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:8468bbd3237d7fe0c6e079e423cec119b36be7769d94248d812fe235f45e195e
 ```
 
 ## Goal and definition of done
@@ -15,6 +15,8 @@ Deploy the Next.js and Payload survey to the personal AWS account in Tokyo using
 The product goal is for Customer Success to publish another survey without an engineering deployment. Signed-out respondents can submit answers and files, and staff can review each file against its question. A later integration should write one row per submission to a private Google Sheet. [Original requirements and architecture](HANDOFF.md)
 
 ## What is ready
+
+**Respondent languages.** Select a locale in the form editor and use **Preview** to get a shareable link to the published form in that language. Respondents can switch between **English** and **日本語** while keeping their answers. Links without a locale use the browser's preferred supported language and default to English. [Japanese respondent link](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1?locale=ja) · [English respondent link](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1?locale=en)
 
 **English and Japanese form editing.** Open a form in the staff admin, use **Locale** to select **English** or **日本語 (ja)**, and save the translated title, question labels, choices and confirmation message. Staff can also select the language of the admin interface in their account preferences. English is the default content language and supplies missing translations. The migration copies existing form content and version history to English. PostgreSQL retains the previous English columns and synchronizes them during rolling releases.
 
