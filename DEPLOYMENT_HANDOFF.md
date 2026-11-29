@@ -1,11 +1,13 @@
 # Beachside survey deployment handoff
 
-**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the bilingual respondent release. Service `beachside-survey` serves published forms from ARM64 task definition revision 5. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
+**29 November 2026 · Beachside use case sheet live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE`. Service `beachside-survey` runs ARM64 task definition revision 6. The HTTPS gateway accepts requests from the configured operator IPv4 address.
 
-The running image matches the immutable ECR release for signed source commit `a7b87122fd5753e7b728ecd75ce6fb2ce79cb7ca`.
+The 17-question English and Japanese survey is published as form **4**. Both respondent pages matched the import fixture, including the choices, upload configuration and confirmation messages. Existing forms 1 and 3 retained their published questions and modification timestamps. [English survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/4?locale=en) · [Japanese survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/4?locale=ja) · [Staff editor](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin/collections/forms/4)
+
+The running task uses the immutable ECR image for signed source commit `cfd248f7064ed626d6540ff43053ee99be774038`.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:8468bbd3237d7fe0c6e079e423cec119b36be7769d94248d812fe235f45e195e
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:6842ccb11a598a9f05f26c2b9f103cf5dde3e06890006c4d21d321232987fac3
 ```
 
 ## Goal and definition of done
