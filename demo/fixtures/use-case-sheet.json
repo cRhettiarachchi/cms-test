@@ -1,68 +1,539 @@
 [
   {
-    "title": "Use Case Sheet",
+    "title": {
+      "en": "Beachside use case sheet",
+      "ja": "Beachside 活用事例シート"
+    },
     "fields": [
       {
-        "name": "brand",
-        "label": "Brand",
+        "blockType": "text",
+        "name": "contact_name",
+        "label": {
+          "en": "Your name",
+          "ja": "担当者名"
+        },
+        "width": 50,
         "required": true,
-        "blockType": "text"
+        "placeholder": {
+          "en": "Jane Doe",
+          "ja": "山田 花子"
+        },
+        "autocomplete": "name",
+        "keepOnRestart": true
       },
       {
-        "name": "market",
-        "label": "Market",
-        "blockType": "text"
+        "blockType": "email",
+        "name": "contact_email",
+        "label": {
+          "en": "Email",
+          "ja": "メールアドレス"
+        },
+        "width": 50,
+        "required": true,
+        "placeholder": {
+          "en": "name@company.com",
+          "ja": "name@company.com"
+        },
+        "keepOnRestart": true
       },
       {
-        "name": "hoursSaved",
-        "label": "Hours saved",
-        "blockType": "number"
+        "blockType": "divider"
       },
       {
-        "name": "deliverables",
-        "label": "Deliverables produced",
-        "blockType": "number"
+        "blockType": "text",
+        "name": "brand",
+        "label": {
+          "en": "Brand",
+          "ja": "ブランド名"
+        },
+        "width": 50,
+        "required": true,
+        "keepOnRestart": true
       },
       {
-        "name": "image",
-        "label": "image",
-        "uploadCollection": "media",
-        "mimeTypes": [],
-        "blockType": "upload"
-      }
-    ],
-    "submitButtonLabel": "Submit",
-    "confirmationType": "message",
-    "confirmationMessage": {
-      "root": {
-        "type": "root",
-        "version": 1,
-        "direction": "ltr",
-        "format": "",
-        "indent": 0,
-        "children": [
+        "blockType": "text",
+        "name": "product",
+        "label": {
+          "en": "Product",
+          "ja": "製品名"
+        },
+        "width": 50,
+        "required": true
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "select",
+        "name": "channel",
+        "label": {
+          "en": "Channel",
+          "ja": "チャネル"
+        },
+        "required": true,
+        "multiple": true,
+        "appearance": "chips",
+        "options": [
           {
-            "type": "paragraph",
-            "version": 1,
-            "direction": "ltr",
-            "format": "",
-            "indent": 0,
-            "children": [
-              {
-                "type": "text",
-                "version": 1,
-                "text": "Thanks for sharing your results.",
-                "detail": 0,
-                "format": 0,
-                "mode": "normal",
-                "style": ""
-              }
-            ]
+            "value": "online",
+            "label": {
+              "en": "Online",
+              "ja": "オンライン"
+            },
+            "submissionValue": "Online",
+            "icon": "globe"
+          },
+          {
+            "value": "offline",
+            "label": {
+              "en": "Offline",
+              "ja": "オフライン"
+            },
+            "submissionValue": "Offline",
+            "icon": "store"
           }
         ]
+      },
+      {
+        "blockType": "select",
+        "name": "deliverable_type",
+        "label": {
+          "en": "Deliverable type",
+          "ja": "制作物タイプ"
+        },
+        "required": true,
+        "allowOther": true,
+        "multiple": true,
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "kv",
+            "label": {
+              "en": "KV",
+              "ja": "KV"
+            },
+            "submissionValue": "KV"
+          },
+          {
+            "value": "sub_visuals",
+            "label": {
+              "en": "Sub-visuals",
+              "ja": "サブビジュアル"
+            },
+            "submissionValue": "Sub-visuals"
+          },
+          {
+            "value": "product_page",
+            "label": {
+              "en": "Product page",
+              "ja": "商品詳細ページ"
+            },
+            "submissionValue": "Product Page"
+          },
+          {
+            "value": "banner",
+            "label": {
+              "en": "Banner",
+              "ja": "バナー"
+            },
+            "submissionValue": "Banner"
+          },
+          {
+            "value": "texture",
+            "label": {
+              "en": "Texture visual",
+              "ja": "テクスチャービジュアル"
+            },
+            "submissionValue": "Texture visual"
+          },
+          {
+            "value": "application",
+            "label": {
+              "en": "Application visual",
+              "ja": "塗布ビジュアル"
+            },
+            "submissionValue": "Application visual"
+          }
+        ]
+      },
+      {
+        "blockType": "textarea",
+        "name": "objective",
+        "label": {
+          "en": "Objective",
+          "ja": "目的"
+        },
+        "placeholder": {
+          "en": "e.g. Produce launch visuals for a new product, fast",
+          "ja": "例：新製品ローンチ用のビジュアルを短期間で制作"
+        },
+        "rows": 2
+      },
+      {
+        "blockType": "select",
+        "name": "usage_type",
+        "label": {
+          "en": "Usage type",
+          "ja": "用途"
+        },
+        "required": true,
+        "allowOther": true,
+        "multiple": true,
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "campaign",
+            "label": {
+              "en": "Campaign",
+              "ja": "キャンペーン"
+            },
+            "submissionValue": "Campaign"
+          },
+          {
+            "value": "always_on",
+            "label": {
+              "en": "Always-on",
+              "ja": "常設"
+            },
+            "submissionValue": "Always-on"
+          }
+        ]
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "select",
+        "name": "user_profile",
+        "label": {
+          "en": "User profile",
+          "ja": "制作者のプロフィール"
+        },
+        "required": true,
+        "allowOther": true,
+        "multiple": true,
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "producer",
+            "label": {
+              "en": "Producer",
+              "ja": "プロデューサー"
+            },
+            "submissionValue": "Producer"
+          },
+          {
+            "value": "designer",
+            "label": {
+              "en": "Designer",
+              "ja": "デザイナー"
+            },
+            "submissionValue": "Designer"
+          },
+          {
+            "value": "marketing",
+            "label": {
+              "en": "Marketing",
+              "ja": "マーケティング"
+            },
+            "submissionValue": "Marketing"
+          }
+        ]
+      },
+      {
+        "blockType": "select",
+        "name": "complexity",
+        "label": {
+          "en": "Project complexity",
+          "ja": "プロジェクトの難易度"
+        },
+        "required": true,
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "low",
+            "label": {
+              "en": "Low",
+              "ja": "低"
+            },
+            "submissionValue": "Low"
+          },
+          {
+            "value": "medium",
+            "label": {
+              "en": "Medium",
+              "ja": "中"
+            },
+            "submissionValue": "Medium"
+          },
+          {
+            "value": "high",
+            "label": {
+              "en": "High",
+              "ja": "高"
+            },
+            "submissionValue": "High"
+          }
+        ]
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "number",
+        "name": "deliverables",
+        "label": {
+          "en": "Number of visuals delivered",
+          "ja": "納品したビジュアル数"
+        },
+        "required": true,
+        "step": 1,
+        "start": 1,
+        "unit": {
+          "en": "visuals",
+          "ja": "点"
+        },
+        "minimum": 0
+      },
+      {
+        "blockType": "number",
+        "name": "hours_with",
+        "label": {
+          "en": "Workhours with Beachside",
+          "ja": "Beachside使用時の作業時間"
+        },
+        "width": 50,
+        "required": true,
+        "step": 0.5,
+        "start": 1,
+        "unit": {
+          "en": "hours",
+          "ja": "時間"
+        },
+        "minimum": 0
+      },
+      {
+        "blockType": "number",
+        "name": "hours_without",
+        "label": {
+          "en": "Workhours without Beachside",
+          "ja": "Beachside未使用時の作業時間"
+        },
+        "width": 50,
+        "required": true,
+        "step": 0.5,
+        "start": 1,
+        "unit": {
+          "en": "hours",
+          "ja": "時間"
+        },
+        "minimum": 0
+      },
+      {
+        "blockType": "timeSaved",
+        "name": "time_saved",
+        "withField": "hours_with",
+        "withoutField": "hours_without",
+        "emptyText": {
+          "en": "Add both times to see how much you saved",
+          "ja": "両方の時間を入れると、短縮時間が表示されます"
+        }
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "select",
+        "name": "market",
+        "label": {
+          "en": "Market / country",
+          "ja": "市場・国"
+        },
+        "required": true,
+        "allowOther": true,
+        "multiple": true,
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "jp",
+            "label": {
+              "en": "Japan",
+              "ja": "日本"
+            },
+            "submissionValue": "Japan",
+            "icon": "flag_jp"
+          },
+          {
+            "value": "eu",
+            "label": {
+              "en": "Europe",
+              "ja": "ヨーロッパ"
+            },
+            "submissionValue": "Europe",
+            "icon": "flag_eu"
+          },
+          {
+            "value": "sea",
+            "label": {
+              "en": "Southeast Asia",
+              "ja": "東南アジア"
+            },
+            "submissionValue": "Southeast Asia",
+            "icon": "flag_sea"
+          },
+          {
+            "value": "global",
+            "label": {
+              "en": "Global",
+              "ja": "グローバル"
+            },
+            "submissionValue": "Global",
+            "icon": "flag_global"
+          }
+        ]
+      },
+      {
+        "blockType": "select",
+        "name": "launch",
+        "label": {
+          "en": "Launch",
+          "ja": "公開時期"
+        },
+        "required": true,
+        "placeholder": {
+          "en": "Select a quarter",
+          "ja": "時期を選択"
+        },
+        "allowOther": true,
+        "appearance": "quarters",
+        "otherPlaceholder": {
+          "en": "e.g. Q3 2025",
+          "ja": "例：2025年 Q3"
+        }
+      },
+      {
+        "blockType": "select",
+        "name": "permission_to_share",
+        "label": {
+          "en": "Can we share this case?",
+          "ja": "事例共有の許可"
+        },
+        "required": true,
+        "help": {
+          "en": "May we use it as an external case study?",
+          "ja": "社外向けの事例紹介に使用してもよいか"
+        },
+        "appearance": "chips",
+        "options": [
+          {
+            "value": "yes",
+            "label": {
+              "en": "Yes",
+              "ja": "可"
+            },
+            "submissionValue": "Yes"
+          },
+          {
+            "value": "no",
+            "label": {
+              "en": "No",
+              "ja": "不可"
+            },
+            "submissionValue": "No"
+          }
+        ]
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "upload",
+        "name": "final_images",
+        "label": {
+          "en": "Final image(s)",
+          "ja": "最終画像"
+        },
+        "required": true,
+        "help": {
+          "en": "Approved final images. JPEG or PNG preferred, up to 35 MB in total.",
+          "ja": "承認済みの最終画像。JPEG・PNG推奨、合計35MBまで。"
+        },
+        "maxFiles": 10,
+        "maxTotalMB": 35,
+        "multiple": true,
+        "imageGallery": true,
+        "uploadCollection": "media"
+      }
+    ],
+    "submitButtonLabel": {
+      "en": "Send",
+      "ja": "送信する"
+    },
+    "confirmationType": "message",
+    "confirmationMessage": {
+      "en": {
+        "root": {
+          "type": "root",
+          "version": 1,
+          "direction": "ltr",
+          "format": "",
+          "indent": 0,
+          "children": [
+            {
+              "type": "paragraph",
+              "version": 1,
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "children": [
+                {
+                  "type": "text",
+                  "version": 1,
+                  "text": "Thanks for sharing this use case. It’s now with the Customer Success team.",
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "ja": {
+        "root": {
+          "type": "root",
+          "version": 1,
+          "direction": "ltr",
+          "format": "",
+          "indent": 0,
+          "children": [
+            {
+              "type": "paragraph",
+              "version": 1,
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "children": [
+                {
+                  "type": "text",
+                  "version": 1,
+                  "text": "事例を共有いただきありがとうございます。カスタマーサクセスチームに届きました。",
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": ""
+                }
+              ]
+            }
+          ]
+        }
       }
     },
-    "redirect": {},
+    "anotherLabel": {
+      "en": "Add another use case",
+      "ja": "別の事例を追加"
+    },
     "_status": "published"
   }
 ]

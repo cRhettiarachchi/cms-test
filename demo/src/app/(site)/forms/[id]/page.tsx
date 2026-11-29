@@ -2,12 +2,11 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
-import type { Form } from '@payloadcms/plugin-form-builder/types'
 import { surveyLocaleHeader } from '../../../../survey-locale'
 import { RespondentForm } from './respondent-form'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'test' }
+export const metadata = { title: 'Beachside Forms' }
 
 export default async function FormPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -24,9 +23,9 @@ export default async function FormPage({ params }: { params: Promise<{ id: strin
     draft: false,
     depth: 0,
     limit: 1,
-    select: { title: true, fields: true, submitButtonLabel: true, confirmationMessage: true, confirmationType: true, redirect: true },
+    select: { title: true, fields: true, submitButtonLabel: true, confirmationMessage: true, confirmationType: true, redirect: true, anotherLabel: true, updatedAt: true },
   })
   if (!result.docs.length) notFound()
 
-  return <RespondentForm key={id} locale={locale} form={result.docs[0] as unknown as Form} />
+  return <RespondentForm key={id} locale={locale} form={result.docs[0]} year={new Date().getFullYear()} />
 }

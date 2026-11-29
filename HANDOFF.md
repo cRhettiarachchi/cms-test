@@ -27,16 +27,16 @@ npm run dev
 | Part | Behavior in the demo |
 | --- | --- |
 | Survey authoring | Payload 3.94.2 with its official Form Builder. Staff create, duplicate, edit, save drafts, publish, and preview forms. Next.js serves the admin and respondent pages in one app. |
-| Current example | **Brand**, **Market**, **Hours saved**, **Deliverables produced**, and **image**. The original seed had four fields. The handoff seeds the fifth upload field from the saved editor configuration. Brand is required. The image field currently has no configured MIME allowlist or per-field size limit. |
+| Current example | The English and Japanese Beachside use case sheet contains 17 questions. Staff can edit chip choices, “Other” inputs, half-width rows, number steppers, a rolling quarter picker, the time-saved calculation, and the final image gallery. The gallery accepts up to 10 images totaling 35 MB. |
 | Respondent experience | A published form renders at its numeric link and accepts submissions without login. Inputs are generated from the form definition. Files go through Payload’s submission endpoint into local media storage. Media reads require a signed-in user in this demo. |
-| Completion bar | Each answered question contributes one unit, including optional fields. Whitespace-only answers and empty file selections contribute zero. Numeric zero is an answer. Multiple files in one upload question count once. Clearing a field moves progress backward. Message blocks are excluded. |
+| Completion bar | Each answered question contributes one unit, including optional fields. Whitespace-only answers and empty file selections contribute zero. Numeric zero is an answer. Multiple files in one upload question count once. Clearing a field moves progress backward. Messages, dividers and the calculated time-saved display are excluded. |
 | Persistence | SQLite stores forms, versions, accounts, and submissions in the running copy. Uploaded bytes live in its `uploads/` directory. The handoff carries application source and the published form definition. Each installation generates its own credentials and runtime data. |
 
 A clean copy passed TypeScript checking, served all five fields and the progress bar to a signed-out respondent, and saved a synthetic response with an image linked to its upload question. The earlier evaluation also exercised draft duplication and the progress calculation. The public link currently identifies the **form** and shows its current published definition. A permanently version-specific respondent link is still a design requirement. A simple interim practice is to publish significant revisions as duplicates with their own links.
 
 ## Product scope and decisions
 
-CS and Sales want to collect time saved, deliverables, markets, and performance evidence for economic buyers. Some respondents have no Beachside account. The brief describes a responsive prototype with six languages. The local respondent interface currently uses English. The shared Claude reference supplied the design target; its survey styling still needs a rendered screenshot or the actual form export for an accurate match. [Original CS request and system diagrams](https://app.notion.com/p/theseaai/CS-request-42573d8df43f8063a859d76664b7211c)
+CS and Sales want to collect time saved, deliverables, markets, and performance evidence for economic buyers. Some respondents have no Beachside account. The brief describes a responsive prototype with six languages. The local respondent interface uses the supplied Beachside HTML design and supports English and Japanese. [Original CS request and system diagrams](https://app.notion.com/p/theseaai/CS-request-42573d8df43f8063a859d76664b7211c)
 
 | Phase | Intended outcome |
 | --- | --- |

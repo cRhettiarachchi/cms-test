@@ -1,5 +1,18 @@
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { isolateObjectProperty, type CollectionBeforeOperationHook } from 'payload'
 import path from 'node:path'
+
+// The import plugin splits top-level locale maps into separate writes. A form
+// also has translations nested in blocks and options. Write those in the same
+// transaction and draft version using Payload's all-locales operation.
+export const readLocalizedTemplate: CollectionBeforeOperationHook<'forms'> = ({ args, operation }) => {
+  if (operation !== 'create' || !('data' in args) || !('localizedTemplate' in args.data)) return
+  const template = args.data.localizedTemplate
+  if (!template || typeof template !== 'object') return
+  const req = isolateObjectProperty(args.req, 'locale')
+  req.locale = 'all'
+  return { ...args, req, data: { ...template, _status: args.data._status } }
+}
 
 export const formImport = importExportPlugin({
   collections: [{
@@ -8,7 +21,10 @@ export const formImport = importExportPlugin({
     import: {
       disableJobsQueue: true,
       hooks: {
-        before: ({ data }) => data.map(form => ({ ...form, _status: 'draft' })),
+        before: ({ data }) => data.map(form => ({
+          ...('title' in form && typeof form.title === 'object' && form.title !== null ? { localizedTemplate: form } : form),
+          _status: 'draft',
+        })),
       },
     },
   }],

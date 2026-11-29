@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { buildConfig, type Field, type RequiredDataFromCollectionSlug } from 'payload'
+import { buildConfig, type RequiredDataFromCollectionSlug } from 'payload'
 import formTemplates from '../fixtures/use-case-sheet.json'
-import { formImport } from './form-import'
+import { checkSurveyUploads } from './survey-upload-limits'
+import { megabyte } from './survey-images'
+import { surveyFields } from './survey-fields'
+import { formImport, readLocalizedTemplate } from './form-import'
 import { surveyHref } from './survey-locale'
 import { migrations as sqliteMigrations } from './migrations'
 import { upgradeDevSqlite } from './migrations/support/upgrade-dev-sqlite'
@@ -19,18 +22,6 @@ import sharp from 'sharp'
 const dataDir = path.resolve(process.env.SURVEY_DATA_DIR || '.')
 const s3Bucket = process.env.S3_BUCKET
 const usePostgres = Boolean(process.env.PGHOST) || process.env.NODE_ENV === 'production'
-
-// The form builder already localizes question labels, choices and messages.
-function localizeFormCopy(field: Field): Field {
-  if (field.type === 'text' && (field.name === 'title' || field.name === 'placeholder')) {
-    return { ...field, localized: true }
-  }
-  if (field.type === 'row') return { ...field, fields: field.fields.map(localizeFormCopy) }
-  if (field.type === 'blocks') {
-    return { ...field, blocks: field.blocks.map(block => ({ ...block, fields: block.fields.map(localizeFormCopy) })) }
-  }
-  return field
-}
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET!,
@@ -69,6 +60,7 @@ export default buildConfig({
       }),
   editor: lexicalEditor(),
   sharp,
+  upload: { limits: { files: 10, fileSize: 35 * megabyte + 1 } },
   collections: [
     { slug: 'users', auth: true, fields: [] },
     {
@@ -82,8 +74,12 @@ export default buildConfig({
     formBuilderPlugin({
       fields: { upload: true },
       uploadCollections: ['media'],
+      formSubmissionOverrides: { hooks: { beforeValidate: [checkSurveyUploads] } },
       formOverrides: {
-        fields: ({ defaultFields }) => defaultFields.map(localizeFormCopy),
+        fields: ({ defaultFields }) => [...defaultFields.map(surveyFields),
+          { name: 'anotherLabel', type: 'text', localized: true },
+        ],
+        hooks: { beforeOperation: [readLocalizedTemplate] },
         versions: { drafts: true },
         access: { read: ({ req }) => req.user ? true : { _status: { equals: 'published' } } },
         admin: {
@@ -111,7 +107,7 @@ export default buildConfig({
 
     await payload.create({
       collection: 'forms',
-      data: formTemplates[0] as RequiredDataFromCollectionSlug<'forms'>,
+      data: { localizedTemplate: formTemplates[0], _status: 'published' } as unknown as RequiredDataFromCollectionSlug<'forms'>,
     })
   },
 })

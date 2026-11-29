@@ -213,6 +213,9 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            placeholder?: string | null;
+            autocomplete?: string | null;
+            keepOnRestart?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'email';
@@ -243,6 +246,10 @@ export interface Form {
             width?: number | null;
             defaultValue?: number | null;
             required?: boolean | null;
+            unit?: string | null;
+            minimum?: number | null;
+            step?: number | null;
+            start?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'number';
@@ -257,10 +264,17 @@ export interface Form {
               | {
                   label: string;
                   value: string;
+                  icon?: ('globe' | 'store' | 'flag_jp' | 'flag_eu' | 'flag_sea' | 'flag_global') | null;
+                  submissionValue?: string | null;
                   id?: string | null;
                 }[]
               | null;
             required?: boolean | null;
+            appearance?: ('dropdown' | 'chips' | 'quarters') | null;
+            multiple?: boolean | null;
+            allowOther?: boolean | null;
+            otherPlaceholder?: string | null;
+            help?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'select';
@@ -280,6 +294,9 @@ export interface Form {
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
+            placeholder?: string | null;
+            autocomplete?: string | null;
+            keepOnRestart?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'text';
@@ -290,6 +307,8 @@ export interface Form {
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
+            placeholder?: string | null;
+            rows?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'textarea';
@@ -308,9 +327,27 @@ export interface Form {
             maxFileSize?: number | null;
             required?: boolean | null;
             multiple?: boolean | null;
+            imageGallery?: boolean | null;
+            maxFiles?: number | null;
+            maxTotalMB?: number | null;
+            help?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'upload';
+          }
+        | {
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'divider';
+          }
+        | {
+            name: string;
+            withField: string;
+            withoutField: string;
+            emptyText?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeSaved';
           }
       )[]
     | null;
@@ -360,6 +397,7 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  anotherLabel?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -721,6 +759,9 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               required?: T;
+              placeholder?: T;
+              autocomplete?: T;
+              keepOnRestart?: T;
               id?: T;
               blockName?: T;
             };
@@ -739,6 +780,10 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              unit?: T;
+              minimum?: T;
+              step?: T;
+              start?: T;
               id?: T;
               blockName?: T;
             };
@@ -755,9 +800,16 @@ export interface FormsSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     value?: T;
+                    icon?: T;
+                    submissionValue?: T;
                     id?: T;
                   };
               required?: T;
+              appearance?: T;
+              multiple?: T;
+              allowOther?: T;
+              otherPlaceholder?: T;
+              help?: T;
               id?: T;
               blockName?: T;
             };
@@ -779,6 +831,9 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              placeholder?: T;
+              autocomplete?: T;
+              keepOnRestart?: T;
               id?: T;
               blockName?: T;
             };
@@ -790,6 +845,8 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              placeholder?: T;
+              rows?: T;
               id?: T;
               blockName?: T;
             };
@@ -809,6 +866,26 @@ export interface FormsSelect<T extends boolean = true> {
               maxFileSize?: T;
               required?: T;
               multiple?: T;
+              imageGallery?: T;
+              maxFiles?: T;
+              maxTotalMB?: T;
+              help?: T;
+              id?: T;
+              blockName?: T;
+            };
+        divider?:
+          | T
+          | {
+              id?: T;
+              blockName?: T;
+            };
+        timeSaved?:
+          | T
+          | {
+              name?: T;
+              withField?: T;
+              withoutField?: T;
+              emptyText?: T;
               id?: T;
               blockName?: T;
             };
@@ -833,6 +910,7 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  anotherLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
