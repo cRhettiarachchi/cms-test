@@ -1,11 +1,11 @@
 # Beachside survey deployment handoff
 
-**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the JSON import release. Service `beachside-survey` reached steady state with one ARM64 task on revision 2. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
+**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the respondent design release. Service `beachside-survey` serves published forms from ARM64 task definition revision 3. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
 
-The running image matches the immutable ECR release for signed source commit `8df8c270d7c227d6ca396dd6a20d75cfbf22ba6e`.
+The running image matches the immutable ECR release for signed source commit `9059e14dc114d38076f51545aa26a799113f5b88`.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:99501655c5e8a5ac1a4597276e408c7fe2f1e66e6138982ccf2b53b832ecac58
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:fcfea07e0caf55406ce94a76cf225a677e52006fb0f7ec55f13a8a86e79a26ad
 ```
 
 ## Goal and definition of done
