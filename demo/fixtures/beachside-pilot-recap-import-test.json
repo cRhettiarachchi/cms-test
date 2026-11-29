@@ -1,0 +1,253 @@
+[
+  {
+    "title": {
+      "en": "Beachside pilot recap (import test)",
+      "ja": "Beachside パイロット振り返り（インポートテスト）"
+    },
+    "fields": [
+      {
+        "blockType": "text",
+        "name": "pilot_name",
+        "label": {
+          "en": "Pilot name",
+          "ja": "パイロット名"
+        },
+        "required": true,
+        "placeholder": {
+          "en": "Spring catalog pilot",
+          "ja": "春のカタログ制作トライアル"
+        }
+      },
+      {
+        "blockType": "select",
+        "name": "pilot_stage",
+        "label": {
+          "en": "Pilot status",
+          "ja": "進行状況"
+        },
+        "required": true,
+        "appearance": "dropdown",
+        "placeholder": {
+          "en": "Choose a status",
+          "ja": "進行状況を選択"
+        },
+        "options": [
+          {
+            "value": "in_progress",
+            "label": {
+              "en": "In progress",
+              "ja": "進行中"
+            },
+            "submissionValue": "In progress"
+          },
+          {
+            "value": "in_review",
+            "label": {
+              "en": "In review",
+              "ja": "レビュー中"
+            },
+            "submissionValue": "In review"
+          },
+          {
+            "value": "completed",
+            "label": {
+              "en": "Completed",
+              "ja": "完了"
+            },
+            "submissionValue": "Completed"
+          }
+        ]
+      },
+      {
+        "blockType": "select",
+        "name": "pilot_uses",
+        "label": {
+          "en": "Where did you use Beachside?",
+          "ja": "どの工程でBeachsideを使いましたか？"
+        },
+        "required": true,
+        "appearance": "chips",
+        "multiple": true,
+        "allowOther": true,
+        "otherPlaceholder": {
+          "en": "Name the other activity",
+          "ja": "その他の工程を入力"
+        },
+        "options": [
+          {
+            "value": "concepts",
+            "label": {
+              "en": "Exploring concepts",
+              "ja": "アイデア出し"
+            },
+            "submissionValue": "Exploring concepts"
+          },
+          {
+            "value": "variants",
+            "label": {
+              "en": "Creating variations",
+              "ja": "バリエーション制作"
+            },
+            "submissionValue": "Creating variations"
+          },
+          {
+            "value": "retouching",
+            "label": {
+              "en": "Retouching images",
+              "ja": "画像のレタッチ"
+            },
+            "submissionValue": "Retouching images"
+          }
+        ]
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "number",
+        "name": "hours_with",
+        "label": {
+          "en": "Workhours with Beachside",
+          "ja": "Beachside使用時の作業時間"
+        },
+        "width": 50,
+        "required": true,
+        "step": 0.5,
+        "start": 1,
+        "unit": {
+          "en": "hours",
+          "ja": "時間"
+        },
+        "minimum": 0
+      },
+      {
+        "blockType": "number",
+        "name": "hours_without",
+        "label": {
+          "en": "Workhours without Beachside",
+          "ja": "Beachside未使用時の作業時間"
+        },
+        "width": 50,
+        "required": true,
+        "step": 0.5,
+        "start": 1,
+        "unit": {
+          "en": "hours",
+          "ja": "時間"
+        },
+        "minimum": 0
+      },
+      {
+        "blockType": "timeSaved",
+        "name": "time_saved",
+        "withField": "hours_with",
+        "withoutField": "hours_without",
+        "emptyText": {
+          "en": "Add both times to see how much you saved",
+          "ja": "両方の時間を入れると、短縮時間が表示されます"
+        }
+      },
+      {
+        "blockType": "divider"
+      },
+      {
+        "blockType": "textarea",
+        "name": "next_pilot",
+        "label": {
+          "en": "What would you change for the next pilot?",
+          "ja": "次回のパイロットで何を変えたいですか？"
+        },
+        "required": false,
+        "rows": 2
+      },
+      {
+        "blockType": "upload",
+        "name": "sample_image",
+        "label": {
+          "en": "Sample image",
+          "ja": "サンプル画像"
+        },
+        "required": false,
+        "help": {
+          "en": "You can attach one sample image, up to 5 MB.",
+          "ja": "サンプル画像を1枚添付できます（5 MBまで）。"
+        },
+        "uploadCollection": "media",
+        "imageGallery": true,
+        "multiple": false,
+        "maxFiles": 1,
+        "maxTotalMB": 5
+      }
+    ],
+    "submitButtonLabel": {
+      "en": "Send pilot recap",
+      "ja": "振り返りを送信"
+    },
+    "confirmationType": "message",
+    "confirmationMessage": {
+      "en": {
+        "root": {
+          "type": "root",
+          "version": 1,
+          "direction": "ltr",
+          "format": "",
+          "indent": 0,
+          "children": [
+            {
+              "type": "paragraph",
+              "version": 1,
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "children": [
+                {
+                  "type": "text",
+                  "version": 1,
+                  "text": "Your pilot recap has been saved.",
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "ja": {
+        "root": {
+          "type": "root",
+          "version": 1,
+          "direction": "ltr",
+          "format": "",
+          "indent": 0,
+          "children": [
+            {
+              "type": "paragraph",
+              "version": 1,
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "children": [
+                {
+                  "type": "text",
+                  "version": 1,
+                  "text": "パイロットの振り返りを保存しました。",
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "anotherLabel": {
+      "en": "Add another pilot recap",
+      "ja": "別のパイロットの振り返りを追加"
+    },
+    "_status": "draft"
+  }
+]

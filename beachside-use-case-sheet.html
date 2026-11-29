@@ -1,0 +1,1902 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Beachside Use Case Sheet (Copy)</title>
+<meta name="theme-color" content="#131316">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+/* ---------------------------------------------------------------
+   Beachside tokens
+   Taken from beachside-review-system.vercel.app (:root) and the
+   🩴 Flip-Flop Figma library. Change values here, not in app.css.
+---------------------------------------------------------------- */
+
+/* Saans is the Beachside typeface. Drop the licensed .otf files into
+   /fonts with these names and they load automatically; until then the
+   system font is used. */
+:root {
+  color-scheme: dark;
+
+  /* Brand */
+  --primary: #4570ff;
+  --primary-hover: #5a80ff;
+  --primary-press: #3459d9;
+  --primary-soft: rgba(69, 112, 255, 0.14);
+  --primary-ring: rgba(69, 112, 255, 0.4);
+  --approve: #34b981;
+  --sunburn: #fd4e62;
+  --resume: #f48cd7;
+
+  /* Surfaces */
+  --bg-body: #0c0c0c;
+  --bg-canvas: #131316;
+  --bg-panel: #19191d;
+  --bg-container: #26262c;
+  --bg-elevated: #2f2f37;
+  --bg-spotlight: #50505d;
+  --bg-field: rgba(255, 255, 255, 0.04);
+  --bg-field-hover: rgba(255, 255, 255, 0.07);
+  --hover-overlay: rgba(255, 255, 255, 0.06);
+  --board-dot: rgba(255, 255, 255, 0.12);
+
+  /* Lines */
+  --border: #2f2f37;
+  --border-faint: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Text */
+  --text: #ffffff;
+  --text-secondary: #eeeeee;
+  --text-muted: rgba(255, 255, 255, 0.65);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-placeholder: rgba(255, 255, 255, 0.2);
+
+  /* Type */
+  --font: Saans, "Inter", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "PingFang SC", "Microsoft YaHei", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --fs-xs: 11px;
+  --fs-caption: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Space */
+  --space-xxs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+
+  /* Effects */
+  --shadow-inset-panel: -1px 1px 3px 0 rgba(255, 255, 255, 0.12) inset;
+  --shadow-dropdown: 0 4px 32px 4px rgba(0, 0, 0, 0.24);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Sizes */
+  --tap: 44px;
+  --field-h: 48px;
+  --card-max: 960px;
+}
+
+/* ---------------------------------------------------------------
+   Beachside Forms — layout + components
+   All colours/sizes come from tokens.css
+---------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text);
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--board-dot) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.icon { display: inline-flex; width: 18px; height: 18px; flex: none; }
+.icon svg { width: 100%; height: 100%; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  display: flex; align-items: center; gap: var(--space-md);
+  height: 60px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: linear-gradient(var(--bg-canvas) 60%, transparent);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 28px; height: 28px; flex: none; }
+.brand-name { font-weight: 600; font-size: var(--fs-md); white-space: nowrap; }
+.brand-sep { color: var(--text-tertiary); }
+.brand-title { color: var(--text-muted); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .spacer { flex: 1; }
+
+.lang {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+.lang button {
+  border: 0; background: transparent; color: var(--text-tertiary);
+  min-width: 40px; height: 30px; padding: 0 10px;
+  border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.lang button[aria-pressed="true"] { background: var(--bg-elevated); color: var(--text); }
+
+/* ---------- Stage + card ---------- */
+.stage {
+  display: flex; justify-content: center;
+  padding: 8px 16px 48px;
+}
+.card {
+  width: 100%; max-width: var(--card-max);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-inset-panel), var(--shadow-dropdown);
+  animation: card-in .35s var(--ease) both;
+}
+.card-body { padding: 28px 32px 8px; }
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
+.card.is-back { animation-name: card-in-back; }
+@keyframes card-in-back { from { opacity: 0; transform: translateY(-8px); } }
+
+/* progress */
+.progress { display: flex; gap: 4px; margin-bottom: 24px; }
+.progress button {
+  flex: 1; height: 20px; padding: 8px 0; border: 0; background: none;
+  cursor: default;
+}
+.progress button::before {
+  content: ""; display: block; height: 4px; border-radius: 2px;
+  background: var(--bg-elevated);
+  transition: background .3s var(--ease);
+}
+.progress button.done::before { background: var(--primary); opacity: .55; }
+.progress button.current::before { background: var(--primary); }
+.progress button.reachable { cursor: pointer; }
+.progress button.reachable:hover::before { opacity: 1; }
+
+.eyebrow {
+  margin: 0 0 6px; font-size: var(--fs-xs); font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary);
+}
+.step-title { margin: 0; font-size: var(--fs-xl); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; outline: none; }
+.step-sub { margin: 6px 0 0; color: var(--text-muted); font-size: var(--fs-md); }
+
+/* ---------- Fields ---------- */
+.fields {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px 12px; margin-top: 28px;
+}
+.field { grid-column: 1 / -1; min-width: 0; }
+.field.half { grid-column: span 1; }
+
+.label {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+  margin-bottom: 10px;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary);
+}
+.label-alt { font-size: var(--fs-xs); font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--text-tertiary); }
+.label-tag {
+  margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--text-tertiary);
+}
+.label-tag.req { color: var(--text-muted); }
+.help { margin: 8px 0 0; font-size: var(--fs-caption); color: var(--text-tertiary); }
+.error-msg { margin: 8px 0 0; font-size: var(--fs-caption); color: var(--sunburn); min-height: 0; }
+.error-msg:empty { display: none; }
+.field.is-error .input,
+.field.is-error .stepper,
+.field.is-error .dropzone { border-color: var(--sunburn); }
+.field.is-error .chip { border-color: rgba(253, 78, 98, .45); }
+.field.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* inputs (Figma › Inputs) */
+.input {
+  display: block; width: 100%;
+  height: var(--field-h); padding: 0 14px;
+  background: var(--bg-field);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-lg); /* 16px stops iOS zoom */
+  color: var(--text);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+  -webkit-appearance: none; appearance: none;
+}
+.input::placeholder { color: var(--text-placeholder); }
+.input:hover { background: var(--bg-field-hover); }
+.input:focus { outline: none; border-color: var(--primary); background: var(--bg-field-hover); box-shadow: 0 0 0 3px rgba(69,112,255,.15); }
+textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: none; line-height: 1.5; overflow: hidden; }
+
+/* chips (Figma › BoxSelect pill + Tags) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--tap); padding: 0 16px;
+  background: var(--bg-container);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--fs-md); text-align: left;
+  transition: background .15s, color .15s, border-color .15s, transform .12s var(--ease);
+  user-select: none;
+}
+.chip:hover { background: var(--bg-elevated); color: var(--text); }
+.chip:active { transform: scale(.96); }
+.chip[aria-checked="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--text);
+}
+.chip .icon { width: 18px; height: 18px; opacity: .8; }
+.chip-hint { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.chip-check { display: none; color: var(--text); }
+.chip .chip-check .icon { opacity: 1; width: 100%; height: 100%; }
+.chip-check svg { stroke-width: 2.2; }
+.chip[aria-checked="true"] > .icon { opacity: 1; }
+.chips-pill .chip[aria-checked="true"] .chip-check {
+  display: inline-flex; width: 16px; height: 16px; margin-right: -4px;
+  animation: pop .25s var(--ease-spring);
+}
+@keyframes pop { from { transform: scale(.3); opacity: 0; } }
+
+/* box variant (Figma › BoxSelect rows) */
+.chips-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chips-box .chip {
+  min-height: 56px; padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border-color: var(--border);
+}
+.chips-box .chip:hover { background: var(--hover-overlay); }
+.chips-box .chip[aria-checked="true"] { background: var(--primary-soft); border-color: var(--primary); }
+.chips-box .chip-label { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.chips-box .chip-hint { margin-top: 2px; }
+.chips-box .chip-check {
+  display: inline-flex; width: 18px; height: 18px; opacity: 0; transform: scale(.4);
+  transition: opacity .15s, transform .25s var(--ease-spring);
+}
+.chips-box .chip[aria-checked="true"] .chip-check { opacity: 1; transform: none; }
+
+/* segmented (equal width pills, e.g. Low / Medium / High, Yes / No) */
+.chips-segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.chips-segmented .chip { justify-content: center; padding: 0 10px; min-height: 52px; border-radius: var(--radius-md); }
+.chips-segmented .chip .chip-label { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+
+.other-input { margin-top: 10px; animation: card-in .2s var(--ease); }
+
+/* number stepper (Figma › Inputs › number) */
+.stepper {
+  display: flex; align-items: center; gap: 4px;
+  height: 56px; padding: 0 6px;
+  background: var(--bg-field);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: border-color .15s, background .15s;
+}
+.stepper:focus-within { border-color: var(--primary); background: var(--bg-field-hover); }
+.stepper-btn {
+  width: var(--tap); height: var(--tap); flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--bg-container); color: var(--text);
+  transition: background .15s, transform .12s var(--ease);
+}
+.stepper-btn:hover { background: var(--bg-elevated); }
+.stepper-btn:active { transform: scale(.9); }
+.stepper-mid { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
+.stepper-input {
+  width: 100%; max-width: 5ch; min-width: 2ch;
+  border: 0; background: transparent; outline: none;
+  text-align: right; font-size: 22px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stepper-input::placeholder { color: var(--text-placeholder); }
+.stepper-unit { color: var(--text-tertiary); font-size: var(--fs-sm); white-space: nowrap; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.preset {
+  min-width: 40px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
+  background: transparent; color: var(--text-muted); font-size: var(--fs-sm);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.preset:hover { background: var(--hover-overlay); color: var(--text); }
+.preset[aria-pressed="true"] { border-color: var(--primary); color: var(--text); background: var(--primary-soft); }
+
+/* stat (computed highlight) */
+.stat {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(52,185,129,.16), rgba(52,185,129,.04));
+  border: 1px solid rgba(52,185,129,.35);
+  animation: card-in .3s var(--ease);
+}
+.stat-icon {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+  border-radius: var(--radius-pill); background: rgba(52,185,129,.2); color: var(--approve);
+}
+.stat-icon .icon { width: 20px; height: 20px; }
+.stat-value { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.stat-label { font-size: var(--fs-sm); color: var(--text-muted); }
+.stat.stat-empty {
+  background: transparent; border: 1px dashed var(--border);
+  color: var(--text-tertiary); font-size: var(--fs-sm);
+}
+.stat.stat-empty .stat-icon { background: var(--bg-container); color: var(--text-tertiary); }
+
+/* upload */
+.dropzone {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 180px; padding: 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-field);
+  text-align: center; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.dropzone:hover, .dropzone.is-over { border-color: var(--primary); background: var(--primary-soft); }
+.dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.dropzone-icon {
+  width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 6px;
+  border-radius: var(--radius-pill); background: var(--primary); color: #fff;
+}
+.dropzone-icon .icon { width: 22px; height: 22px; }
+.dropzone-title { font-weight: 600; }
+.dropzone-sub { font-size: var(--fs-caption); color: var(--text-tertiary); }
+.thumbs {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px; margin-bottom: 8px;
+}
+.thumb {
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  border-radius: var(--radius-sm); background: var(--bg-container);
+  animation: pop .3s var(--ease-spring);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-pill);
+  background: rgba(19,19,22,.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+}
+.thumb-remove .icon { width: 14px; height: 14px; }
+.thumb-add {
+  aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-muted); font-size: var(--fs-caption);
+  position: relative; cursor: pointer;
+}
+.thumb-add:hover { border-color: var(--primary); color: var(--text); }
+.thumb-add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---------- Review ---------- */
+.review { grid-column: 1 / -1; display: grid; gap: 12px; }
+.review-sec {
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.review-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.review-head h2 { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+.link-btn {
+  border: 0; background: transparent; color: var(--primary);
+  font-size: var(--fs-sm); font-weight: 600; padding: 6px 8px; margin: -6px -8px;
+  border-radius: var(--radius-sm);
+}
+.link-btn:hover { background: var(--primary-soft); }
+.review-row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 12px; padding: 6px 0; font-size: var(--fs-sm); }
+.review-row dt { color: var(--text-tertiary); }
+.review-row dd { margin: 0; color: var(--text); word-break: break-word; white-space: pre-wrap; }
+.review-row dd.is-empty { color: var(--text-placeholder); }
+.review-row.missing dd { color: var(--sunburn); }
+.review-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.review-thumbs img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+
+/* ---------- Actions ---------- */
+.actions {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 32px 24px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(transparent, var(--bg-panel) 28%);
+}
+.actions .spacer { flex: 1; }
+.actions .send-error { flex-basis: 100%; order: -1; margin: 0 0 4px; color: var(--sunburn); font-size: var(--fs-caption); text-align: right; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--tap); padding: 0 20px;
+  border: 0; border-radius: var(--radius-pill);
+  font-size: var(--fs-md); font-weight: 600; white-space: nowrap;
+  transition: background .15s, color .15s, transform .12s var(--ease), opacity .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity: .6; pointer-events: none; }
+.btn-primary { background: var(--primary); color: #fff; min-width: 132px; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { background: var(--primary-press); }
+.btn-ghost { background: transparent; color: var(--text-muted); padding: 0 14px; }
+.btn-ghost:hover { background: var(--hover-overlay); color: var(--text); }
+.btn-secondary { background: var(--bg-container); color: var(--text); }
+.btn-secondary:hover { background: var(--bg-elevated); }
+.btn .spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Done ---------- */
+.done { padding: 48px 32px 40px; text-align: center; }
+.done-badge {
+  width: 72px; height: 72px; margin: 0 auto 20px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--approve); color: #fff;
+  box-shadow: 0 0 0 10px rgba(52,185,129,.14);
+  animation: pop .5s var(--ease-spring) .1s both;
+}
+.done-badge .icon { width: 34px; height: 34px; }
+.done h1 { margin: 0 0 8px; font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -.01em; }
+.done p { margin: 0 auto; max-width: 40ch; color: var(--text-muted); }
+.done .demo-note {
+  margin: 20px auto 0; padding: 10px 14px; max-width: 44ch;
+  border-radius: var(--radius-sm); background: rgba(244,140,215,.1); color: var(--resume);
+  font-size: var(--fs-sm);
+}
+.done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 28px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 599px) {
+  .topbar { height: 56px; }
+  .brand-sep, .brand-title { display: none; }
+  .stage { padding: 0 0 0; }
+  .card {
+    max-width: none; min-height: calc(100dvh - 56px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    display: flex; flex-direction: column;
+  }
+  .card-body { padding: 20px 16px 8px; flex: 1; }
+  .fields { grid-template-columns: 1fr; gap: 22px; margin-top: 24px; }
+  .field.half { grid-column: 1 / -1; }
+  .chips-box { grid-template-columns: 1fr; }
+  .actions {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+  }
+  .btn-primary { flex: 1; height: 50px; }
+  .review-row { grid-template-columns: 1fr; gap: 2px; }
+  .done { padding: 56px 20px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .stage { padding-top: 16px; }
+}
+@media (min-width: 900px) {
+  .stage { padding-top: 32px; }
+  .card-body { padding: 36px 40px 8px; }
+  .actions { padding: 16px 40px 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- Single page ---------- */
+.topbar { flex-wrap: wrap; }
+.completion {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  height: 28px; transform: translateY(100%);
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border);
+}
+.completion-text {
+  flex: none; font-size: var(--fs-caption); color: var(--text-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.completion-track { flex: 1; height: 4px; border-radius: 2px; background: var(--bg-elevated); overflow: hidden; }
+.completion-fill {
+  height: 100%; width: 0; border-radius: 2px; background: var(--primary);
+  transition: width .35s var(--ease), background .3s;
+}
+.completion.is-complete .completion-fill { background: var(--approve); }
+.completion.is-complete .completion-text { color: var(--approve); }
+.topbar:has(.completion) { background: var(--bg-canvas); margin-bottom: 28px; }
+.topbar:has(.completion) + .stage { padding-top: 24px; }
+.card.is-single .fields { margin-top: 24px; }
+.field-divider { margin: 4px 0; }
+.divider { border: 0; border-top: 1px solid var(--border); margin: 0; }
+html { scroll-padding-top: 110px; }
+
+/* flags inside chips */
+.chip .flag {
+  display: inline-flex; width: 18px; height: 18px; flex: none;
+  border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.12);
+  overflow: hidden;
+}
+.chip .flag svg { width: 100%; height: 100%; display: block; }
+
+@media (max-width: 599px) {
+  .topbar:has(.completion) + .stage { padding-top: 12px; }
+  .card.is-single { min-height: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}
+
+/* Single page: intro above the card, roomier sections */
+.page { width: 100%; max-width: var(--card-max); }
+.page-intro { padding: 8px 4px 20px; }
+.page-intro .step-title { font-size: var(--fs-2xl); }
+.page-intro .step-sub { max-width: 52ch; }
+.card.is-single .fields { margin-top: 0; }
+.card.is-single .field-divider { margin: 20px 0; }
+@media (max-width: 599px) {
+  .page-intro { padding: 4px 16px 16px; }
+  .page-intro .step-title { font-size: var(--fs-xl); }
+  .card.is-single .field-divider { margin: 14px 0; }
+}
+
+/* ---------- v4: logo, language picker, hero, roomier form ---------- */
+.brand-logo { height: 22px; width: auto; display: block; }
+.lang-select {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 10px 0 12px;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-pill);
+  color: var(--text-muted); cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.lang-select:hover, .lang-select:focus-within { border-color: var(--border-strong); color: var(--text); }
+.lang-select .icon { width: 16px; height: 16px; pointer-events: none; }
+.lang-select select {
+  appearance: none; -webkit-appearance: none;
+  border: 0; background: transparent; outline: none;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--text);
+  padding: 0 2px; cursor: pointer;
+}
+.lang-select select option { background: var(--bg-container); color: var(--text); }
+
+/* Hero title */
+.page-intro { padding: 56px 4px 48px; }
+.page-intro .step-title {
+  font-size: clamp(40px, 6.4vw, 64px);
+  line-height: 1.04; letter-spacing: -0.035em; font-weight: 600;
+  max-width: 12ch;
+}
+
+/* More breathing room between questions and sections */
+.card.is-single .fields { row-gap: 40px; }
+.card.is-single .field-divider { margin: 24px 0; }
+.card.is-single .card-body { padding-top: 40px; }
+
+@media (max-width: 599px) {
+  .brand-logo { height: 18px; }
+  .page-intro { padding: 32px 16px 32px; }
+  .page-intro .step-title { font-size: clamp(34px, 10vw, 44px); }
+  .card.is-single .fields { row-gap: 32px; }
+  .card.is-single .field-divider { margin: 16px 0; }
+  .card.is-single .card-body { padding-top: 28px; }
+}
+/* Korean: break lines between words, not inside them */
+:lang(ko) .step-title, :lang(ko) .label, :lang(ko) .chip-label { word-break: keep-all; }
+@media (max-width: 599px) {
+  .card.is-single .field-divider { margin: 4px 0; }
+}
+.page-intro .step-title { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* select (Figma › Select and dropdown) */
+.select { position: relative; }
+.select-input {
+  display: block; width: 100%; height: var(--field-h);
+  padding: 0 44px 0 14px;
+  background: var(--bg-field); border: 1px solid transparent; border-radius: var(--radius-sm);
+  font-size: var(--fs-lg); color: var(--text);
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.select-input:hover { background: var(--bg-field-hover); }
+.select-input:focus { outline: none; border-color: var(--primary); background: var(--bg-field-hover); box-shadow: 0 0 0 3px rgba(69,112,255,.15); }
+.select-input.is-placeholder { color: var(--text-placeholder); }
+.select-input option, .select-input optgroup { background: var(--bg-container); color: var(--text); }
+.select > .icon {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; color: var(--text-muted); pointer-events: none;
+}
+.field.is-error .select-input { border-color: var(--sunburn); }
+.field-select { max-width: 360px; }
+@media (max-width: 599px) { .field-select { max-width: none; } }
+/* paint the phone's status-bar strip above the sticky header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--bg-canvas); }
+/* wider desktop: a bit more inner room */
+@media (min-width: 900px) {
+  .card.is-single .card-body { padding-left: 48px; padding-right: 48px; }
+  .card.is-single .actions { padding-left: 48px; padding-right: 48px; }
+}
+
+/* ---------- Custom dropdown (Figma › Select and dropdown) ---------- */
+.dd { position: relative; }
+.dd-trigger {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  height: var(--field-h); padding: 0 12px 0 14px;
+  background: var(--bg-field); border: 1px solid transparent; border-radius: var(--radius-sm);
+  font-size: var(--fs-lg); color: var(--text); text-align: left;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.dd-trigger:hover { background: var(--bg-field-hover); }
+.dd-trigger:focus-visible, .dd.is-open .dd-trigger {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(69,112,255,.15);
+}
+.dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd.is-placeholder .dd-value { color: var(--text-placeholder); }
+.dd-trigger > .icon:last-child { color: var(--text-muted); transition: transform .2s var(--ease); }
+.dd.is-open .dd-trigger > .icon:last-child { transform: rotate(180deg); }
+.dd-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+  display: none; max-height: 300px; overflow-y: auto; padding: 6px;
+  background: var(--bg-container); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dropdown);
+}
+.dd.is-open .dd-menu { display: block; animation: dd-in .16s var(--ease); }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
+.dd-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 40px; padding: 0 10px;
+  border: 0; border-radius: 6px; background: transparent;
+  color: var(--text-muted); font-size: var(--fs-md); text-align: left;
+}
+.dd-option:hover, .dd-option:focus { background: var(--hover-overlay); color: var(--text); outline: none; }
+.dd-option[aria-selected="true"] { color: var(--text); }
+.dd-check { display: inline-flex; width: 16px; height: 16px; color: var(--primary); opacity: 0; }
+.dd-option[aria-selected="true"] .dd-check { opacity: 1; }
+.dd-group-label {
+  padding: 10px 10px 4px; font-size: var(--fs-xs); font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary);
+}
+.field.is-error .dd-trigger { border-color: var(--sunburn); }
+
+/* language picker variant in the top bar */
+.lang-dd .dd-trigger {
+  width: auto; height: 36px; padding: 0 10px 0 12px; gap: 6px;
+  background: var(--bg-panel); border-color: var(--border); border-radius: var(--radius-pill);
+  font-size: var(--fs-sm); font-weight: 600;
+}
+.lang-dd .dd-trigger .icon { width: 16px; height: 16px; }
+.lang-dd .dd-menu { left: auto; right: 0; min-width: 168px; }
+
+/* Send button sits at the end of the single-page form (not sticky) */
+.card.is-single .actions { position: static; background: none; border-top: 0; padding-top: 8px; }
+@media (max-width: 599px) {
+  .card.is-single .actions { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+
+/* uploaded files the browser can't preview (HEIC, TIFF, PSD, RAW…) */
+.file-tile {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px; color: var(--text-muted); text-align: center;
+}
+.file-tile .icon { width: 22px; height: 22px; }
+.file-ext {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; color: var(--text);
+  background: var(--bg-elevated); border-radius: 4px; padding: 2px 6px;
+}
+.file-name { font-size: 10px; color: var(--text-tertiary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.size-meter { margin: 8px 0 0; font-size: var(--fs-caption); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.size-meter.is-over { color: var(--sunburn); }
+
+</style>
+<div id="app"></div>
+<script>
+/* Small stroke icon set (24px grid, 1.6 stroke) in the Flip-Flop style.
+   Add more by name; use them in survey configs with  icon: 'name'. */
+window.BeachsideIcons = (function () {
+  const s = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return {
+    check: s('<path d="M5 12.5l4.2 4.2L19 7"/>'),
+    chevronDown: s('<path d="M7 10l5 5 5-5"/>'),
+    plus: s('<path d="M12 5v14M5 12h14"/>'),
+    minus: s('<path d="M5 12h14"/>'),
+    x: s('<path d="M6 6l12 12M18 6L6 18"/>'),
+    arrowRight: s('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    arrowLeft: s('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+    send: s('<path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/>'),
+    image: s('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="15.5" cy="9.5" r="1.8"/><path d="M3.5 16.5l5-5 4.5 4.5 2.5-2.5 5 5"/>'),
+    images: s('<rect x="6.5" y="3.5" width="14" height="12" rx="2"/><path d="M3.5 7.5v10a2 2 0 002 2h11"/><path d="M6.5 12.5l3.5-3.5 3 3 2-2 5.5 5.5"/>'),
+    page: s('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>'),
+    banner: s('<rect x="2.5" y="7.5" width="19" height="9" rx="2"/><path d="M6 12h6"/>'),
+    sparkle: s('<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z"/><path d="M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/>'),
+    clock: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    globe: s('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>'),
+    store: s('<path d="M4 9.5l1.5-5h13L20 9.5M4 9.5h16M4 9.5v10h16v-10"/><path d="M9.5 19.5v-5h5v5"/>'),
+    megaphone: s('<path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17.5 9a4 4 0 010 6"/>'),
+    loop: s('<path d="M17 4.5l2.5 2.5L17 9.5"/><path d="M19.5 7H9a5 5 0 00-5 5"/><path d="M7 19.5L4.5 17 7 14.5"/><path d="M4.5 17H15a5 5 0 005-5"/>'),
+    film: s('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M8 5.5v13M16 5.5v13"/>'),
+    pen: s('<path d="M14.5 5.5l4 4L9 19H5v-4l9.5-9.5z"/>'),
+    chart: s('<path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8"/>'),
+    user: s('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>'),
+    thumbUp: s('<path d="M7.5 10.5v9h-3v-9h3zM7.5 10.5l3.5-6.5c1.4 0 2.5 1.1 2.5 2.5V9.5h4.6a1.8 1.8 0 011.8 2.1l-1.2 6.2a2 2 0 01-2 1.7H7.5"/>'),
+    thumbDown: s('<path d="M16.5 13.5v-9h3v9h-3zM16.5 13.5L13 20c-1.4 0-2.5-1.1-2.5-2.5v-3H5.9a1.8 1.8 0 01-1.8-2.1l1.2-6.2a2 2 0 012-1.7h9.2"/>'),
+    // Round flags (use in chips with  flag: 'jp')
+    flag_jp: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><circle cx="12" cy="12" r="5.2" fill="#bc002d"/></svg>`,
+    flag_cn: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#de2910"/><path fill="#ffde00" d="M8 4.6l1.1 3.3h3.5l-2.8 2 1.1 3.3L8 11.2l-2.9 2 1.1-3.3-2.8-2h3.5z"/><circle cx="13.6" cy="5.4" r=".9" fill="#ffde00"/><circle cx="15.4" cy="7.6" r=".9" fill="#ffde00"/><circle cx="15.4" cy="10.6" r=".9" fill="#ffde00"/><circle cx="13.6" cy="12.8" r=".9" fill="#ffde00"/></svg>`,
+    flag_kr: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#cd2e3a" d="M7 12a5 5 0 0110 0 2.5 2.5 0 01-5 0 2.5 2.5 0 00-5 0z"/><path fill="#0047a0" d="M7 12a5 5 0 0010 0 2.5 2.5 0 01-5 0 2.5 2.5 0 00-5 0z"/><g stroke="#111" stroke-width="1.1"><path d="M3.6 7.6l2-2.6M4.6 8.4l2-2.6M5.6 9.2l2-2.6"/><path d="M16.4 6.6l2 2.6M17.4 5.8l2 2.6"/><path d="M16.4 17.4l2-2.6M17.4 18.2l2-2.6"/><path d="M3.6 16.4l2 2.6M5.6 14.8l2 2.6"/></g></svg>`,
+    flag_eu: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#003399"/><g fill="#ffcc00">${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${(12 + 6.2 * Math.sin(a)).toFixed(2)}" cy="${(12 - 6.2 * Math.cos(a)).toFixed(2)}" r="1"/>`; }).join('')}</g></svg>`,
+    // Southeast Asia: simplified ASEAN-style emblem
+    flag_sea: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0039a6"/><circle cx="12" cy="12" r="9.4" fill="#fff"/><circle cx="12" cy="12" r="8.2" fill="#ce1126"/><g stroke="#ffd100" stroke-width="1.6" stroke-linecap="round"><path d="M12 6.4v11.2M9.4 7.2l1.3 10.2M14.6 7.2l-1.3 10.2M7 9l2.6 8.4M17 9l-2.6 8.4"/></g></svg>`,
+    flag_global: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#4570ff"/><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="12" cy="12" r="7"/><path d="M5 12h14M12 5c2 2.1 3 4.4 3 7s-1 4.9-3 7c-2-2.1-3-4.4-3-7s1-4.9 3-7z"/></g></svg>`,
+    logo: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><g fill="none" stroke="#131316" stroke-width="2.6" stroke-linecap="round"><path d="M6 12.5c3.3-2.6 6.7-2.6 10 0s6.7 2.6 10 0"/><path d="M5 17.5c3.7-2.6 7.3-2.6 11 0s7.3 2.6 11 0"/><path d="M7 22.5c3-2.4 6-2.4 9 0s6 2.4 9 0"/></g></svg>`,
+  };
+})();
+
+/* ===============================================================
+   Beachside Forms engine
+   ---------------------------------------------------------------
+   Renders any survey described by a config object (see surveys/).
+   - Block types live in `Blocks` — add a new one once, reuse it
+     in every survey.
+   - Answers are kept as a draft in the browser until sent.
+   - Sending posts JSON to a Google Apps Script web app that writes
+     one row per submission to a Google Sheet (see
+     google-apps-script/Code.gs).
+================================================================ */
+(function () {
+  'use strict';
+
+  const ICONS = window.BeachsideIcons || {};
+
+  /* ---------- Built-in UI strings ---------- */
+  // Six languages. Add one by adding a key (e.g. de) to each entry; missing ones fall back to English.
+  const L = (en, ja, es, zh, ko, fr) => ({ en, ja, es, zh, ko, fr });
+  const LANG_NAMES = { en: 'English', ja: '日本語', es: 'Español', zh: '中文', ko: '한국어', fr: 'Français' };
+  const UI = {
+    next: L('Next', '次へ', 'Siguiente', '下一步', '다음', 'Suivant'),
+    back: L('Back', '戻る', 'Atrás', '返回', '이전', 'Retour'),
+    review: L('Review', '確認する', 'Revisar', '检查', '검토', 'Vérifier'),
+    send: L('Send', '送信する', 'Enviar', '提交', '보내기', 'Envoyer'),
+    sending: L('Sending…', '送信中…', 'Enviando…', '提交中…', '보내는 중…', 'Envoi…'),
+    required: L('Required', '必須', 'Obligatorio', '必填', '필수', 'Obligatoire'),
+    optional: L('Optional', '任意', 'Opcional', '选填', '선택', 'Facultatif'),
+    sizeMeter: L((u, m) => `${u} MB of ${m} MB`, (u, m) => `${u}MB / ${m}MB`, (u, m) => `${u} MB de ${m} MB`, (u, m) => `${u} MB / ${m} MB`, (u, m) => `${u}MB / ${m}MB`, (u, m) => `${u} Mo sur ${m} Mo`),
+    sizeMsg: L((u, m) => `Too large (${u} MB). Remove a file or use JPEG/PNG to stay under ${m} MB.`,
+      (u, m) => `容量オーバー（${u}MB）。ファイルを減らすか、JPEG・PNGにして${m}MB以内にしてください。`,
+      (u, m) => `Demasiado grande (${u} MB). Quita un archivo o usa JPEG/PNG para no pasar de ${m} MB.`,
+      (u, m) => `文件过大（${u} MB）。请删除部分文件或改用 JPEG/PNG，总计不超过 ${m} MB。`,
+      (u, m) => `용량 초과(${u}MB). 파일을 줄이거나 JPEG/PNG로 바꿔 ${m}MB 이하로 맞춰 주세요.`,
+      (u, m) => `Trop lourd (${u} Mo). Retirez un fichier ou utilisez JPEG/PNG pour rester sous ${m} Mo.`),
+    imageMsg: L('Please add at least one image', '画像を1枚以上追加してください', 'Añade al menos una imagen', '请至少添加一张图片', '이미지를 한 장 이상 추가해 주세요', 'Ajoutez au moins une image'),
+    otherMsg: L('Tell us what “Other” is', '「その他」の内容を入力してください', 'Indica qué es «Otro»', '请填写“其他”的内容', '‘기타’ 내용을 입력해 주세요', 'Précisez « Autre »'),
+    requiredMsg: L('Please fill this in', '入力してください', 'Completa este campo', '请填写此项', '입력해 주세요', 'Veuillez remplir ce champ'),
+    pickMsg: L('Please pick one', '選択してください', 'Elige una opción', '请选择一项', '하나를 선택해 주세요', 'Choisissez une option'),
+    invalidEmail: L('Check the email address', 'メールアドレスを確認してください', 'Revisa el correo electrónico', '请检查邮箱地址', '이메일 주소를 확인해 주세요', 'Vérifiez l’adresse e-mail'),
+    stepOf: L((a, b) => `Step ${a} of ${b}`, (a, b) => `ステップ ${a} / ${b}`, (a, b) => `Paso ${a} de ${b}`, (a, b) => `第 ${a} 步，共 ${b} 步`, (a, b) => `${b}단계 중 ${a}단계`, (a, b) => `Étape ${a} sur ${b}`),
+    selectPh: L('Select…', '選択してください', 'Selecciona…', '请选择…', '선택하세요…', 'Sélectionnez…'),
+    other: L('Other', 'その他', 'Otro', '其他', '기타', 'Autre'),
+    otherPh: L('Tell us more', '内容を入力', 'Cuéntanos más', '请说明', '내용을 입력해 주세요', 'Précisez'),
+    edit: L('Edit', '編集', 'Editar', '编辑', '수정', 'Modifier'),
+    reviewTitle: L('Quick check', '最終確認', 'Revisión rápida', '快速检查', '최종 확인', 'Vérification'),
+    reviewSub: L('All good? Tap Edit to change anything.', '内容をご確認ください。「編集」で修正できます。', '¿Todo bien? Toca Editar para cambiar algo.', '确认无误？点击“编辑”可修改。', '확인해 주세요. ‘수정’을 눌러 바꿀 수 있어요.', 'Tout est bon ? Touchez Modifier pour changer.'),
+    addImages: L('Tap to add images', 'タップして画像を追加', 'Toca para añadir imágenes', '点击添加图片', '탭하여 이미지 추가', 'Touchez pour ajouter des images'),
+    dropHint: L('or drag & drop · any image format', 'またはドラッグ＆ドロップ · すべての画像形式に対応', 'o arrastra y suelta · cualquier formato de imagen', '或拖放文件 · 支持所有图片格式', '또는 끌어서 놓기 · 모든 이미지 형식', 'ou glissez-déposez · tous formats d’image'),
+    add: L('Add', '追加', 'Añadir', '添加', '추가', 'Ajouter'),
+    remove: L('Remove image', '画像を削除', 'Quitar imagen', '删除图片', '이미지 삭제', 'Supprimer l’image'),
+    images: L((n) => `${n} image${n === 1 ? '' : 's'}`, (n) => `${n}枚`, (n) => `${n} imagen${n === 1 ? '' : 'es'}`, (n) => `${n} 张图片`, (n) => `이미지 ${n}장`, (n) => `${n} image${n === 1 ? '' : 's'}`),
+    thanksTitle: L('Thank you!', 'ありがとうございます！', '¡Gracias!', '谢谢！', '감사합니다!', 'Merci !'),
+    thanksSub: L('Your answers are with the Customer Success team.', 'カスタマーサクセスチームに届きました。', 'Tus respuestas ya las tiene el equipo de Customer Success.', '客户成功团队已收到你的回答。', '고객 성공팀에 답변이 전달되었습니다.', 'L’équipe Customer Success a bien reçu vos réponses.'),
+    again: L('Fill in another', 'もう一件入力する', 'Rellenar otro', '再填写一份', '하나 더 작성하기', 'En remplir un autre'),
+    demo: L('Demo mode: no Google Sheet is connected yet, so nothing was saved.', 'デモモード：Googleスプレッドシート未接続のため、保存されていません。', 'Modo demo: aún no hay ninguna hoja de Google conectada, así que no se guardó nada.', '演示模式：尚未连接 Google 表格，因此未保存任何内容。', '데모 모드: 아직 Google 시트가 연결되지 않아 저장되지 않았습니다.', 'Mode démo : aucune Google Sheet n’est connectée, rien n’a été enregistré.'),
+    download: L('Download answers', '回答をダウンロード', 'Descargar respuestas', '下载回答', '답변 다운로드', 'Télécharger les réponses'),
+    sendError: L('Couldn’t send. Check your connection and try again.', '送信できませんでした。接続を確認してもう一度お試しください。', 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.', '提交失败，请检查网络后重试。', '보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요.', 'Envoi impossible. Vérifiez votre connexion et réessayez.'),
+    language: L('Language', '言語', 'Idioma', '语言', '언어', 'Langue'),
+    progress: L('Completion', '入力状況', 'Progreso', '完成度', '진행률', 'Progression'),
+    completion: L(
+      (d, n, p) => (p === 100 ? 'All done · ready to send' : `${d} of ${n} answered`),
+      (d, n, p) => (p === 100 ? '入力完了 · 送信できます' : `${n}問中 ${d}問 回答済み`),
+      (d, n, p) => (p === 100 ? 'Todo listo · ya puedes enviar' : `${d} de ${n} respondidas`),
+      (d, n, p) => (p === 100 ? '全部完成 · 可以提交' : `已回答 ${d} / ${n}`),
+      (d, n, p) => (p === 100 ? '모두 완료 · 보낼 수 있어요' : `${n}개 중 ${d}개 답변`),
+      (d, n, p) => (p === 100 ? 'Tout est prêt · vous pouvez envoyer' : `${d} sur ${n} répondues`)),
+  };
+
+  /* ---------- State ---------- */
+  let S = null; // survey config
+  const state = {
+    step: 0, maxStep: 0, answers: {}, files: {}, lang: 'en',
+    sending: false, sendError: null, done: null, dir: 1,
+  };
+  let storeKey = '';
+  let app = null;
+
+  /* ---------- Helpers ---------- */
+  function t(x, ...args) {
+    if (x == null) return '';
+    if (typeof x === 'string' || typeof x === 'number') return String(x);
+    if (typeof x === 'function') return x(...args);
+    const v = x[state.lang] ?? x.en ?? x.ja ?? Object.values(x)[0];
+    return typeof v === 'function' ? v(...args) : (v ?? '');
+  }
+  function tIn(lang, x, ...args) {
+    const prev = state.lang; state.lang = lang;
+    try { return t(x, ...args); } finally { state.lang = prev; }
+  }
+  function altLang() { return (S.languages || []).find((l) => l !== state.lang); }
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'value') el.value = v;
+        else if (k === 'html') el.innerHTML = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const c of kids.flat(Infinity)) {
+      if (c == null || c === false || c === '') continue;
+      el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+  function icon(name) { return h('span', { class: 'icon', html: ICONS[name] || '' }); }
+  function uid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+  function isEmpty(v) { return v == null || v === '' || (Array.isArray(v) && v.length === 0); }
+  function visible(b) { return !b.showIf || !!b.showIf(state.answers); }
+  // Single page: config has `blocks` (or layout:'single'). Wizard: config has `steps`.
+  function isSingle() { return Array.isArray(S.blocks) || S.layout === 'single'; }
+  function realSteps() {
+    if (isSingle()) {
+      const blocks = S.blocks || S.steps.flatMap((st) => st.blocks);
+      return [{ id: 'main', title: S.heading || S.title, subtitle: S.subtitle, blocks }];
+    }
+    return S.steps;
+  }
+  function allSteps() {
+    if (isSingle()) return realSteps();
+    return S.review === false ? S.steps
+      : [...S.steps, { id: '__review', review: true, title: S.reviewTitle || UI.reviewTitle, subtitle: S.reviewSubtitle || UI.reviewSub }];
+  }
+
+  /* ---------- Draft storage (per-browser convenience) ---------- */
+  function save() {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify({ answers: state.answers, step: state.step, maxStep: state.maxStep, lang: state.lang }));
+    } catch (e) { /* storage unavailable: fine */ }
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (!d) return;
+      state.answers = d.answers || {};
+      state.lang = d.lang || state.lang;
+      // images are not kept in drafts, so never resume past the first upload step
+      const steps = realSteps();
+      const firstUpload = steps.findIndex((st) => st.blocks.some((b) => b.type === 'upload'));
+      const cap = firstUpload >= 0 ? firstUpload : Infinity;
+      state.step = Math.min(d.step || 0, cap, steps.length - 1);
+      state.maxStep = Math.min(d.maxStep || 0, cap, steps.length - 1);
+    } catch (e) { /* ignore */ }
+  }
+  function clearDraft() { try { localStorage.removeItem(storeKey); } catch (e) { /* ignore */ } }
+
+  /* ---------- Keyboard: Enter moves forward ---------- */
+  function enterNext(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    if (e.target.tagName === 'TEXTAREA') return;
+    e.preventDefault();
+    const inputs = [...app.querySelectorAll('.fields input:not([type=file]):not([hidden]), .fields textarea')]
+      .filter((el) => el.offsetParent !== null);
+    const i = inputs.indexOf(e.target);
+    if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus();
+    else if (!isSingle()) next();
+    else e.target.blur();
+  }
+
+  /* ===============================================================
+     BLOCKS
+     Each block: render(b, value, set) → Element
+     Optional: display(b, v) for the review screen,
+               sheetValue(b, v) for the Google Sheet cell,
+               validate(b, v) → message | null,
+               isEmpty(b, v), noLabel
+  ================================================================ */
+  const Blocks = {};
+
+  function textLike(type, extra) {
+    return Object.assign({
+      render(b, v, set) {
+        return h('input', {
+          class: 'input', id: 'f-' + b.id, type,
+          value: v ?? '', placeholder: t(b.placeholder),
+          autocomplete: b.autocomplete || 'off', inputmode: b.inputmode,
+          enterkeyhint: 'next', maxlength: b.maxLength,
+          oninput: (e) => set(e.target.value),
+          onkeydown: enterNext,
+        });
+      },
+    }, extra);
+  }
+
+  Blocks.text = textLike('text');
+  Blocks.email = textLike('email', {
+    validate(b, v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? null : UI.invalidEmail; },
+  });
+  Blocks.email.render = ((base) => (b, v, set) => {
+    const el = base(b, v, set); el.autocomplete = b.autocomplete || 'email'; el.inputMode = 'email'; return el;
+  })(Blocks.email.render);
+
+  Blocks.textarea = {
+    render(b, v, set) {
+      const el = h('textarea', {
+        class: 'input', id: 'f-' + b.id, rows: b.rows || 3,
+        placeholder: t(b.placeholder), maxlength: b.maxLength,
+        oninput: (e) => { grow(e.target); set(e.target.value); },
+      });
+      el.value = v ?? '';
+      requestAnimationFrame(() => grow(el));
+      return el;
+    },
+  };
+  function grow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+
+  /* chips — single or multiple choice, pill | box | segmented */
+  Blocks.chips = {
+    render(b, v, set) {
+      const multi = !!b.multiple;
+      let val = multi ? (Array.isArray(v) ? [...v] : []) : (v ?? null);
+      const opts = [...b.options];
+      if (b.allowOther) opts.push({ value: '__other', label: b.otherLabel || UI.other, icon: b.variant === 'box' ? 'plus' : null });
+      const otherKey = b.id + '__other';
+      const otherInput = b.allowOther ? h('input', {
+        class: 'input other-input', id: 'f-' + otherKey, value: state.answers[otherKey] || '',
+        placeholder: t(b.otherPlaceholder || UI.otherPh), enterkeyhint: 'next',
+        oninput: (e) => { state.answers[otherKey] = e.target.value; clearError(e.target.closest('.field')); save(); updateProgress(); },
+        onkeydown: enterNext,
+      }) : null;
+
+      const isOn = (o) => (multi ? val.includes(o.value) : val === o.value);
+      const group = h('div', {
+        class: `chips chips-${b.variant || 'pill'}`,
+        role: multi ? 'group' : 'radiogroup', 'aria-labelledby': 'l-' + b.id,
+      });
+      const btns = opts.map((o) => {
+        const btn = h('button', {
+          type: 'button', class: 'chip', role: multi ? 'checkbox' : 'radio',
+          onclick: () => {
+            if (multi) val = val.includes(o.value) ? val.filter((x) => x !== o.value) : [...val, o.value];
+            else val = (val === o.value && !b.required) ? null : o.value;
+            sync();
+            set(multi ? [...val] : val);
+            if (o.value === '__other' && isOn(o)) setTimeout(() => otherInput.focus(), 40);
+            if (!multi && b.autoAdvance && val && o.value !== '__other') setTimeout(next, 280);
+          },
+        },
+          o.flag && h('span', { class: 'flag', html: ICONS['flag_' + o.flag] || '' }),
+          o.icon && icon(o.icon),
+          h('span', { class: 'chip-label' }, t(o.label), o.hint && h('span', { class: 'chip-hint' }, t(o.hint))),
+          h('span', { class: 'chip-check' }, icon('check')),
+        );
+        btn._opt = o;
+        return btn;
+      });
+      function sync() {
+        btns.forEach((btn) => btn.setAttribute('aria-checked', String(isOn(btn._opt))));
+        if (otherInput) otherInput.hidden = !(multi ? val.includes('__other') : val === '__other');
+      }
+      group.append(...btns);
+      sync();
+      return h('div', {}, group, otherInput);
+    },
+    display(b, v) { return chipLabels(b, v, state.lang, false); },
+    sheetValue(b, v) { return chipLabels(b, v, S.sheetLanguage || 'en', true); },
+    validate(b, v) {
+      if (b.required && isEmpty(v)) return UI.pickMsg;
+      const picked = Array.isArray(v) ? v.includes('__other') : v === '__other';
+      if (picked && !(state.answers[b.id + '__other'] || '').trim()) return UI.otherMsg;
+      return null;
+    },
+  };
+  function chipLabels(b, v, lang, forSheet) {
+    const list = Array.isArray(v) ? v : (v == null ? [] : [v]);
+    return list.map((val) => {
+      if (val === '__other') {
+        const txt = (state.answers[b.id + '__other'] || '').trim();
+        return tIn(lang, b.otherLabel || UI.other) + (txt ? `: ${txt}` : '');
+      }
+      const o = b.options.find((x) => x.value === val);
+      if (!o) return String(val);
+      return forSheet && o.sheet != null ? o.sheet : tIn(lang, o.label);
+    }).join(', ');
+  }
+
+  /* ---------- Custom dropdown (Figma › Select and dropdown) ----------
+     Used instead of the browser's native <select>, which some embedded
+     viewers don't open. Keyboard: ↑/↓ to move, Enter to pick, Esc to close. */
+  let openDropdown = null;
+  function closeDropdown() {
+    if (!openDropdown) return;
+    openDropdown.classList.remove('is-open');
+    openDropdown.querySelector('.dd-trigger').setAttribute('aria-expanded', 'false');
+    openDropdown = null;
+  }
+  document.addEventListener('click', (e) => { if (openDropdown && !openDropdown.contains(e.target)) closeDropdown(); });
+
+  function dropdown(o) {
+    const root = h('div', { class: 'dd ' + (o.className || '') });
+    const labelOf = (v) => { const it = o.items.find((i) => i.value === v); return it ? t(it.label) : null; };
+    const valueText = h('span', { class: 'dd-value' });
+    const listId = 'dd-' + uid();
+    const trigger = h('button', {
+      type: 'button', class: 'dd-trigger', id: o.id, 'aria-haspopup': 'listbox', 'aria-expanded': 'false',
+      'aria-controls': listId, 'aria-label': o.ariaLabel,
+    }, o.leading, valueText, icon('chevronDown'));
+    const list = h('div', { class: 'dd-menu', role: 'listbox', id: listId });
+    let current = o.value ?? null;
+    let group = null;
+    o.items.forEach((it) => {
+      if (it.group && (!group || group._g !== it.group)) {
+        group = h('div', { class: 'dd-group-label', role: 'presentation' }, it.group);
+        group._g = it.group;
+        list.append(group);
+      }
+      const btn = h('button', {
+        type: 'button', class: 'dd-option', role: 'option', tabindex: '-1', lang: o.optionLang ? it.value : null,
+        onclick: (e) => {
+          e.stopPropagation();
+          current = it.value; paint(); closeDropdown(); trigger.focus({ preventScroll: true });
+          o.onSelect(it.value);
+        },
+      }, h('span', {}, t(it.label)), h('span', { class: 'dd-check' }, icon('check')));
+      btn._v = it.value;
+      list.append(btn);
+    });
+    function paint() {
+      const l = labelOf(current);
+      valueText.textContent = l ?? t(o.placeholder);
+      root.classList.toggle('is-placeholder', l == null);
+      list.querySelectorAll('.dd-option').forEach((bt) => bt.setAttribute('aria-selected', String(bt._v === current)));
+    }
+    function open() {
+      if (openDropdown && openDropdown !== root) closeDropdown();
+      root.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      openDropdown = root;
+      const sel = list.querySelector('[aria-selected="true"]') || list.querySelector('.dd-option');
+      if (sel) { sel.focus({ preventScroll: true }); sel.scrollIntoView({ block: 'nearest' }); }
+    }
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); root.classList.contains('is-open') ? closeDropdown() : open(); });
+    trigger.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+    list.addEventListener('keydown', (e) => {
+      const opts = [...list.querySelectorAll('.dd-option')];
+      const i = opts.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeDropdown(); trigger.focus(); }
+      else if (e.key === 'Tab') closeDropdown();
+    });
+    root.append(trigger, list);
+    paint();
+    return root;
+  }
+
+  /* select — dropdown question, optional "Other" text, optional option groups */
+  Blocks.select = {
+    render(b, v, set) {
+      const items = [...b.options];
+      if (b.allowOther) items.push({ value: '__other', label: b.otherLabel || UI.other });
+      const otherKey = b.id + '__other';
+      const otherInput = b.allowOther ? h('input', {
+        class: 'input other-input', id: 'f-' + otherKey, value: state.answers[otherKey] || '',
+        placeholder: t(b.otherPlaceholder || UI.otherPh), enterkeyhint: 'next',
+        oninput: (e) => { state.answers[otherKey] = e.target.value; clearError(e.target.closest('.field')); save(); updateProgress(); },
+        onkeydown: enterNext,
+      }) : null;
+      if (otherInput) otherInput.hidden = v !== '__other';
+      const dd = dropdown({
+        id: 'f-' + b.id, items, value: v, placeholder: b.placeholder || UI.selectPh,
+        onSelect: (val) => {
+          if (otherInput) {
+            otherInput.hidden = val !== '__other';
+            if (val === '__other') setTimeout(() => otherInput.focus(), 40);
+          }
+          set(val);
+        },
+      });
+      return h('div', {}, dd, otherInput);
+    },
+    display(b, v) { return chipLabels(b, v, state.lang, false); },
+    sheetValue(b, v) { return chipLabels(b, v, S.sheetLanguage || 'en', true); },
+    validate(b, v) { return Blocks.chips.validate(b, v); },
+  };
+
+  /* number — stepper with optional quick presets */
+  Blocks.number = {
+    render(b, v, set) {
+      const step = b.step || 1, min = b.min ?? 0, max = b.max ?? 100000;
+      const clamp = (n) => Math.round(Math.min(max, Math.max(min, n)) * 100) / 100;
+      const input = h('input', {
+        class: 'stepper-input', id: 'f-' + b.id, type: 'text',
+        inputmode: step % 1 ? 'decimal' : 'numeric', enterkeyhint: 'next',
+        value: v ?? '', placeholder: b.placeholder != null ? t(b.placeholder) : '0',
+        'aria-label': t(b.label),
+        oninput: (e) => {
+          const n = parseFloat(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''));
+          update(isNaN(n) ? null : clamp(n), false);
+        },
+        onblur: () => { input.value = state.answers[b.id] ?? ''; },
+        onkeydown: enterNext,
+      });
+      const presetBtns = (b.presets || []).map((p) => h('button', {
+        type: 'button', class: 'preset', onclick: () => update(clamp(p), true),
+      }, String(p)));
+      function mark(n) { presetBtns.forEach((pb, i) => pb.setAttribute('aria-pressed', String(b.presets[i] === n))); }
+      function update(n, writeInput) {
+        if (writeInput) input.value = n ?? '';
+        mark(n);
+        set(n);
+      }
+      const bump = (d) => {
+        const cur = state.answers[b.id];
+        update(clamp(cur == null ? (d > 0 ? (b.start ?? min + step) : min) : cur + d * step), true);
+      };
+      mark(v ?? null);
+      return h('div', {},
+        h('div', { class: 'stepper' },
+          h('button', { type: 'button', class: 'stepper-btn', 'aria-label': '−', onclick: () => bump(-1) }, icon('minus')),
+          h('label', { class: 'stepper-mid', for: 'f-' + b.id }, input, b.unit && h('span', { class: 'stepper-unit' }, t(b.unit))),
+          h('button', { type: 'button', class: 'stepper-btn', 'aria-label': '+', onclick: () => bump(1) }, icon('plus')),
+        ),
+        presetBtns.length ? h('div', { class: 'presets' }, presetBtns) : null,
+      );
+    },
+    display(b, v) { return v == null ? '' : `${v} ${t(b.unit)}`.trim(); },
+    sheetValue(b, v) { return v ?? ''; },
+  };
+
+  /* divider — thin line between groups of questions */
+  Blocks.divider = { noLabel: true, noData: true, render() { return h('hr', { class: 'divider' }); } };
+
+  /* stat — computed highlight, e.g. "4 hours saved" */
+  Blocks.stat = {
+    noLabel: true,
+    render(b) {
+      const r = b.compute(state.answers);
+      if (!r) {
+        return h('div', { class: 'stat stat-empty' },
+          h('div', { class: 'stat-icon' }, icon(b.icon || 'sparkle')),
+          h('div', {}, t(b.emptyText)));
+      }
+      return h('div', { class: 'stat', 'aria-live': 'polite' },
+        h('div', { class: 'stat-icon' }, icon(b.icon || 'sparkle')),
+        h('div', {}, h('div', { class: 'stat-value' }, t(r.value)), r.label && h('div', { class: 'stat-label' }, t(r.label))));
+    },
+    display(b) { const r = b.compute(state.answers); return r ? t(r.value) : ''; },
+    sheetValue(b) { const r = b.compute(state.answers); return r ? (r.raw ?? tIn('en', r.value)) : ''; },
+  };
+
+  /* Image formats: anything with an image MIME type, plus pro formats browsers often report without one */
+  const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'svg', 'heic', 'heif', 'tif', 'tiff',
+    'psd', 'psb', 'ai', 'eps', 'raw', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf', 'exr', 'hdr', 'jxl', 'ico'];
+  const IMAGE_ACCEPT = 'image/*,' + IMAGE_EXT.map((e) => '.' + e).join(',');
+  const ext = (f) => (f.name.split('.').pop() || '').toLowerCase();
+  function isImageFile(f) { return /^image\//.test(f.type) || IMAGE_EXT.includes(ext(f)); }
+  function previewable(f) { return /^image\/(jpeg|png|gif|webp|avif|bmp|svg\+xml)$/.test(f.type); }
+  function fileTile(f) {
+    return h('div', { class: 'file-tile' }, icon('image'), h('span', { class: 'file-ext' }, ext(f).toUpperCase() || 'IMG'),
+      h('span', { class: 'file-name' }, f.name));
+  }
+
+  // Estimated upload size in MB. Large JPG/PNG/WebP are shrunk before sending (≈ maxSizeMB each); others go as-is.
+  function uploadMB(b) {
+    const limit = (b.maxSizeMB ?? 4) * 1048576;
+    const bytes = (state.files[b.id] || []).reduce((sum, it) => {
+      const f = it.file;
+      const shrinks = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size > limit;
+      return sum + (shrinks ? limit : f.size);
+    }, 0);
+    return Math.round((bytes / 1048576) * 10) / 10;
+  }
+
+  /* upload — images with previews; files go to Google Drive */
+  Blocks.upload = {
+    render(b, v, set) {
+      const list = state.files[b.id] || (state.files[b.id] = []);
+      const max = b.maxFiles || 10;
+      const wrap = h('div', {});
+      const accept = b.accept || IMAGE_ACCEPT;
+      function add(fileList) {
+        for (const f of fileList) {
+          if (list.length >= max) break;
+          if (/^image\//.test(accept) && !isImageFile(f)) continue;
+          list.push({ id: uid(), file: f, url: URL.createObjectURL(f) });
+        }
+        set(list.length); draw();
+      }
+      function picker(cls, inner) {
+        const input = h('input', { type: 'file', accept, multiple: max > 1, 'aria-label': t(UI.addImages), onchange: (e) => { add(e.target.files); e.target.value = ''; } });
+        const zone = h('label', { class: cls }, input, inner);
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+        zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('is-over'); add(e.dataTransfer.files); });
+        return zone;
+      }
+      function draw() {
+        if (!list.length) {
+          wrap.replaceChildren(picker('dropzone', [
+            h('div', { class: 'dropzone-icon' }, icon('plus')),
+            h('div', { class: 'dropzone-title' }, t(b.cta || UI.addImages)),
+            h('div', { class: 'dropzone-sub' }, t(b.ctaHint || UI.dropHint)),
+          ]));
+          return;
+        }
+        const thumbs = list.map((it) => h('div', { class: 'thumb' },
+          previewable(it.file) ? h('img', { src: it.url, alt: it.file.name }) : fileTile(it.file),
+          h('button', {
+            type: 'button', class: 'thumb-remove', 'aria-label': t(UI.remove),
+            onclick: () => { URL.revokeObjectURL(it.url); list.splice(list.indexOf(it), 1); set(list.length); draw(); },
+          }, icon('x'))));
+        if (list.length < max) thumbs.push(picker('thumb-add', [icon('plus'), h('span', {}, t(UI.add))]));
+        const used = uploadMB(b), cap = b.maxTotalMB;
+        wrap.replaceChildren(h('div', { class: 'thumbs' }, thumbs),
+          cap ? h('p', { class: 'size-meter' + (used > cap ? ' is-over' : '') }, t(UI.sizeMeter, used, cap)) : null);
+      }
+      draw();
+      return wrap;
+    },
+    isEmpty(b) { return !(state.files[b.id] || []).length; },
+    validate(b) {
+      if (b.required && !(state.files[b.id] || []).length) return UI.imageMsg;
+      if (b.maxTotalMB && uploadMB(b) > b.maxTotalMB) return { ...Object.fromEntries(Object.entries(UI.sizeMsg).map(([k, f]) => [k, f(uploadMB(b), b.maxTotalMB)])) };
+      return null;
+    },
+    display(b) {
+      const list = state.files[b.id] || [];
+      if (!list.length) return '';
+      return h('div', { class: 'review-thumbs' }, list.map((it) => (previewable(it.file) ? h('img', { src: it.url, alt: '' }) : h('span', { class: 'file-ext' }, ext(it.file).toUpperCase()))));
+    },
+    sheetValue(b) { return (state.files[b.id] || []).length; }, // replaced by Drive links server-side
+  };
+
+  /* ===============================================================
+     RENDER
+  ================================================================ */
+  function render() {
+    openDropdown = null;
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-Hans' : state.lang;
+    document.title = `Beachside · ${t(S.title)}`;
+    app.replaceChildren(renderTopbar(), h('main', { class: 'stage' }, state.done ? renderDone() : renderStep()));
+    updateProgress();
+  }
+
+  /* ---------- Completion progress (sticky header) ---------- */
+  function countable() {
+    return realSteps().flatMap((st) => st.blocks).filter((b) => {
+      const def = Blocks[b.type] || {};
+      return visible(b) && !def.noData && b.type !== 'stat' && b.progress !== false;
+    });
+  }
+  function answered(b) {
+    const def = Blocks[b.type] || {};
+    const v = state.answers[b.id];
+    return !(def.isEmpty ? def.isEmpty(b, v) : isEmpty(typeof v === 'string' ? v.trim() : v));
+  }
+  function updateProgress() {
+    const bar = app && app.querySelector('.completion');
+    if (!bar) return;
+    if (state.done) { bar.hidden = true; return; }
+    const list = countable();
+    const done = list.filter(answered).length;
+    const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+    bar.hidden = false;
+    bar.classList.toggle('is-complete', pct === 100);
+    bar.querySelector('.completion-fill').style.width = pct + '%';
+    bar.querySelector('.completion-text').textContent = t(UI.completion, done, list.length, pct);
+    bar.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function renderTopbar() {
+    const langs = S.languages || [];
+    return h('header', { class: 'topbar' },
+      h('div', { class: 'brand' },
+        h('img', { class: 'brand-logo', src: S.logo || 'assets/logo-beachside-white.svg', alt: 'Beachside' })),
+      h('div', { class: 'spacer' }),
+      langs.length > 2 ? dropdown({
+        className: 'lang-dd', ariaLabel: t(UI.language), leading: icon('globe'), optionLang: true,
+        items: langs.map((l) => ({ value: l, label: LANG_NAMES[l] || l })), value: state.lang,
+        onSelect: (l) => { if (state.lang !== l) { state.lang = l; save(); render(); } },
+      })
+      : langs.length === 2 && h('div', { class: 'lang', role: 'group', 'aria-label': t(UI.language) },
+        langs.map((l) => h('button', {
+          type: 'button', 'aria-pressed': String(l === state.lang), lang: l,
+          onclick: () => { if (state.lang !== l) { state.lang = l; save(); render(); } },
+        }, LANG_NAMES[l] || l))),
+      isSingle() && h('div', {
+        class: 'completion', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t(UI.progress),
+      },
+        h('span', { class: 'completion-text', 'aria-hidden': 'true' }),
+        h('div', { class: 'completion-track' }, h('div', { class: 'completion-fill' }))));
+  }
+
+  function renderStep() {
+    const steps = allSteps();
+    const st = steps[state.step];
+    const n = steps.length;
+    const last = state.step === n - 1;
+    const beforeReview = steps[state.step + 1]?.review;
+
+    const progress = h('div', { class: 'progress', role: 'list' },
+      steps.map((s, i) => h('button', {
+        type: 'button', role: 'listitem',
+        class: [i < state.step && 'done', i === state.step && 'current', i <= state.maxStep && i !== state.step && 'reachable'].filter(Boolean).join(' '),
+        'aria-label': `${i + 1}. ${t(s.title)}`, 'aria-current': i === state.step ? 'step' : null,
+        tabindex: i <= state.maxStep && i !== state.step ? 0 : -1,
+        onclick: () => { if (i <= state.maxStep && i !== state.step) go(i); },
+      })));
+
+    const single = isSingle();
+    const title = h('h1', { class: 'step-title', id: 'step-title', tabindex: '-1' }, t(st.title));
+    const intro = [title, st.subtitle && h('p', { class: 'step-sub' }, t(st.subtitle))];
+    const body = h('div', { class: 'card-body' },
+      !single && progress,
+      !single && h('p', { class: 'eyebrow' }, t(UI.stepOf, state.step + 1, n)),
+      !single && intro,
+      h('div', { class: 'fields' }, st.review ? renderReview() : st.blocks.map(renderField)));
+
+    const nextLabel = last ? (state.sending ? UI.sending : (S.sendLabel || UI.send)) : beforeReview ? UI.review : UI.next;
+    const actions = h('footer', { class: 'actions' },
+      state.sendError && h('p', { class: 'send-error', role: 'alert' }, t(state.sendError)),
+      state.step > 0 && h('button', { type: 'button', class: 'btn btn-ghost', onclick: back }, icon('arrowLeft'), t(UI.back)),
+      h('div', { class: 'spacer' }),
+      h('button', { type: 'button', class: 'btn btn-primary', onclick: next, disabled: state.sending },
+        state.sending ? h('span', { class: 'spinner' }) : null,
+        t(nextLabel),
+        !state.sending && icon(last ? 'send' : 'arrowRight')));
+
+    const card = h('section', { class: 'card' + (state.dir < 0 ? ' is-back' : '') + (single ? ' is-single' : ''), 'aria-labelledby': 'step-title' }, body, actions);
+    if (!single) {
+      requestAnimationFrame(() => title.focus({ preventScroll: true }));
+      return card;
+    }
+    // Single page: title + intro sit above the form card
+    return h('div', { class: 'page' }, h('header', { class: 'page-intro' }, intro), card);
+  }
+
+  function renderLabel(b) {
+    const alt = altLang();
+    const altText = S.showSecondaryLanguage === true && alt && typeof b.label === 'object' ? tIn(alt, b.label) : '';
+    const forInput = ['text', 'email', 'textarea', 'number', 'select'].includes(b.type);
+    return h(forInput ? 'label' : 'div', { class: 'label', id: 'l-' + b.id, for: forInput ? 'f-' + b.id : null },
+      h('span', {}, t(b.label)),
+      altText && altText !== t(b.label) && h('span', { class: 'label-alt', lang: alt }, altText),
+      b.tag ? h('span', { class: 'label-tag' }, t(b.tag))
+        : S.markOptional ? (!b.required && h('span', { class: 'label-tag' }, t(UI.optional)))
+          : (b.required && h('span', { class: 'label-tag req' }, t(UI.required))));
+  }
+
+  function renderField(b) {
+    const wrap = h('div', {
+      class: `field field-${b.type}${b.width === 'half' ? ' half' : ''}`,
+      'data-id': b.id,
+    });
+    fillField(wrap, b);
+    return wrap;
+  }
+
+  function fillField(wrap, b) {
+    const def = Blocks[b.type];
+    wrap.hidden = !visible(b);
+    if (!def) { wrap.replaceChildren(`Unknown block type: ${b.type}`); return; }
+    wrap.replaceChildren(...[
+      !def.noLabel && b.label && renderLabel(b),
+      def.render(b, state.answers[b.id], (v) => setAnswer(b, v)),
+      b.help && h('p', { class: 'help' }, t(b.help)),
+      h('p', { class: 'error-msg', role: 'alert' }),
+    ].filter(Boolean));
+  }
+
+  function clearError(wrap) {
+    if (!wrap || !wrap.classList.contains('is-error')) return;
+    wrap.classList.remove('is-error');
+    wrap.querySelector('.error-msg').textContent = '';
+  }
+
+  function setAnswer(b, v) {
+    state.answers[b.id] = v;
+    clearError(app.querySelector(`.field[data-id="${b.id}"]`));
+    save();
+    refreshDerived(b.id);
+    updateProgress();
+  }
+
+  // Re-render computed blocks and toggle conditional ones after any change.
+  function refreshDerived(changedId) {
+    const st = allSteps()[state.step];
+    if (!st || st.review) return;
+    st.blocks.forEach((b) => {
+      if (b.id === changedId) return;
+      const wrap = app.querySelector(`.field[data-id="${b.id}"]`);
+      if (!wrap) return;
+      if (b.type === 'stat') fillField(wrap, b);
+      else if (b.showIf) wrap.hidden = !visible(b);
+    });
+  }
+
+  function renderReview() {
+    return h('div', { class: 'review' }, realSteps().map((st, i) => {
+      const rows = st.blocks.filter((b) => visible(b) && b.review !== false && (b.label || b.type === 'stat')).map((b) => {
+        const def = Blocks[b.type] || {};
+        const v = state.answers[b.id];
+        const shown = def.display ? def.display(b, v) : (v ?? '');
+        const empty = shown === '' || shown == null;
+        const missing = empty && b.required;
+        return h('div', { class: 'review-row' + (missing ? ' missing' : '') },
+          h('dt', {}, t(b.reviewLabel || b.label || b.emptyText)),
+          h('dd', { class: empty ? 'is-empty' : '' }, empty ? (missing ? t(UI.requiredMsg) : '—') : shown));
+      });
+      return h('section', { class: 'review-sec' },
+        h('div', { class: 'review-head' },
+          h('h2', {}, t(st.title)),
+          h('button', { type: 'button', class: 'link-btn', onclick: () => go(i) }, t(UI.edit))),
+        h('dl', { style: 'margin:0' }, rows));
+    }));
+  }
+
+  function renderDone() {
+    const d = state.done;
+    return h('section', { class: 'card' },
+      h('div', { class: 'done' },
+        h('div', { class: 'done-badge' }, icon('check')),
+        h('h1', {}, t(S.thanksTitle || UI.thanksTitle)),
+        h('p', {}, t(S.thanksText || UI.thanksSub)),
+        d.demo && h('p', { class: 'demo-note' }, t(UI.demo)),
+        h('div', { class: 'done-actions' },
+          d.demo && S.allowDownload !== false && h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => downloadJSON(d.payload) }, t(UI.download)),
+          S.allowAnother !== false && h('button', { type: 'button', class: 'btn btn-primary', onclick: restart }, icon('plus'), t(S.anotherLabel || UI.again)))));
+  }
+
+  /* ===============================================================
+     NAVIGATION + VALIDATION
+  ================================================================ */
+  function go(i) {
+    state.dir = i < state.step ? -1 : 1;
+    state.step = i;
+    state.maxStep = Math.max(state.maxStep, i);
+    state.sendError = null;
+    save();
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
+  function back() { if (state.step > 0) go(state.step - 1); }
+
+  function validateBlock(b) {
+    if (!visible(b)) return null;
+    const def = Blocks[b.type] || {};
+    const v = state.answers[b.id];
+    if (def.validate) { const m = def.validate(b, v); if (m) return m; }
+    const empty = def.isEmpty ? def.isEmpty(b, v) : isEmpty(typeof v === 'string' ? v.trim() : v);
+    if (b.required && empty) return UI.requiredMsg;
+    if (b.validate) { const m = b.validate(v, state.answers); if (m) return m; }
+    return null;
+  }
+
+  function validateStep(st) {
+    let first = null;
+    st.blocks.forEach((b) => {
+      const msg = validateBlock(b);
+      const wrap = app.querySelector(`.field[data-id="${b.id}"]`);
+      if (!wrap) return;
+      wrap.classList.toggle('is-error', !!msg);
+      wrap.querySelector('.error-msg').textContent = msg ? t(msg) : '';
+      if (msg && !first) first = wrap;
+    });
+    if (first) {
+      first.classList.remove('shake'); void first.offsetWidth; first.classList.add('shake');
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const focusable = first.querySelector('input:not([type=file]), textarea');
+      if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 300);
+    }
+    return !first;
+  }
+
+  function next() {
+    const steps = allSteps();
+    const st = steps[state.step];
+    if (st.review || ((S.review === false || isSingle()) && state.step === steps.length - 1)) {
+      if (!st.review && !validateStep(st)) return;
+      // final check across every step
+      const bad = realSteps().findIndex((s) => s.blocks.some((b) => validateBlock(b)));
+      if (bad >= 0) { go(bad); requestAnimationFrame(() => validateStep(realSteps()[bad])); return; }
+      submit();
+      return;
+    }
+    if (!validateStep(st)) return;
+    go(state.step + 1);
+  }
+
+  /* ===============================================================
+     SUBMIT → Google Sheets (via Apps Script web app)
+  ================================================================ */
+  async function buildPayload() {
+    const fields = [];
+    const files = [];
+    for (const st of realSteps()) {
+      for (const b of st.blocks) {
+        const def = Blocks[b.type] || {};
+        if (b.sheet === false || def.noData) continue;
+        const v = state.answers[b.id];
+        const label = b.sheetLabel || tIn(S.sheetLanguage || 'en', b.label || b.emptyText) || b.id;
+        const value = !visible(b) ? '' : def.sheetValue ? def.sheetValue(b, v) : (v ?? '');
+        fields.push({ id: b.id, label, value: Array.isArray(value) ? value.join(', ') : value });
+        if (b.type === 'upload' && visible(b)) {
+          for (const it of state.files[b.id] || []) files.push(await encodeFile(it, b));
+        }
+      }
+    }
+    return {
+      surveyId: S.id,
+      surveyVersion: S.version || 1,
+      sheetName: S.sheetName || S.id,
+      submissionId: uid(),
+      submittedAt: new Date().toISOString(),
+      language: state.lang,
+      fields,
+      files,
+    };
+  }
+
+  async function encodeFile(it, b) {
+    let blob = it.file;
+    let name = it.file.name;
+    const limit = (b.maxSizeMB ?? 4) * 1024 * 1024;
+    if (blob.size > limit && /^image\/(jpeg|png|webp)$/.test(blob.type)) {
+      try {
+        blob = await downscale(blob, b.maxDimension || 3000);
+        name = name.replace(/\.\w+$/, '') + '.jpg';
+      } catch (e) { blob = it.file; }
+    }
+    const data = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+    return { field: b.id, name, mimeType: blob.type || 'application/octet-stream', data };
+  }
+
+  async function downscale(file, maxDim) {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res, rej) => c.toBlob((bl) => (bl ? res(bl) : rej(new Error('encode failed'))), 'image/jpeg', 0.9));
+  }
+
+  async function submit() {
+    if (state.sending) return;
+    state.sending = true; state.sendError = null; render();
+    try {
+      const payload = await buildPayload();
+      if (!S.endpoint) {
+        console.info('[Beachside Forms] Demo mode, payload:', payload);
+        finish({ demo: true, payload });
+        return;
+      }
+      // text/plain keeps this a "simple" request, so Apps Script needs no CORS preflight.
+      const res = await fetch(S.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const j = await res.json().catch(() => ({ ok: res.ok }));
+      if (!j.ok) throw new Error(j.error || 'Request failed');
+      finish({ demo: false });
+    } catch (err) {
+      console.error('[Beachside Forms] send failed', err);
+      state.sending = false;
+      state.sendError = UI.sendError;
+      render();
+    }
+  }
+
+  function finish(done) {
+    state.sending = false;
+    state.done = done;
+    clearDraft();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function restart() {
+    const keep = {};
+    realSteps().forEach((st) => st.blocks.forEach((b) => {
+      if (b.keepOnRestart && state.answers[b.id] != null) keep[b.id] = state.answers[b.id];
+    }));
+    Object.values(state.files).flat().forEach((it) => URL.revokeObjectURL(it.url));
+    Object.assign(state, { answers: keep, files: {}, step: 0, maxStep: 0, done: null, dir: 1 });
+    save();
+    render();
+  }
+
+  function downloadJSON(payload) {
+    const slim = Object.assign({}, payload, { files: payload.files.map((f) => ({ field: f.field, name: f.name, mimeType: f.mimeType })) });
+    const a = h('a', {
+      href: URL.createObjectURL(new Blob([JSON.stringify(slim, null, 2)], { type: 'application/json' })),
+      download: `${S.id}-${payload.submissionId}.json`,
+    });
+    document.body.append(a); a.click(); a.remove();
+  }
+
+  /* ---------- Public API ---------- */
+  window.BeachsideForms = {
+    Blocks, // register custom blocks: BeachsideForms.Blocks.myType = { render(b, v, set) {...} }
+    start(config) {
+      S = config;
+      app = document.getElementById('app');
+      storeKey = `beachside-forms:${S.id}:v${S.version || 1}`;
+      const langs = S.languages || ['en'];
+      const nav = (navigator.language || 'en').slice(0, 2);
+      state.lang = S.defaultLanguage && S.defaultLanguage !== 'auto' ? S.defaultLanguage : (langs.includes(nav) ? nav : langs[0]);
+      load();
+      if (!langs.includes(state.lang)) state.lang = langs[0];
+      render();
+    },
+  };
+})();
+
+/* ===============================================================
+   Beachside Use Case Sheet · 活用事例シート
+   ---------------------------------------------------------------
+   This file IS the questionnaire. To make a new one, copy this file
+   to surveys/<name>.js, change the blocks, and open index.html?s=<name>
+
+   Layout:  `blocks: [...]` → one single page with a sticky progress bar
+            `steps: [{ title, blocks }]` → step-by-step wizard
+
+   Block types:  text · email · textarea · chips · number · stat · upload · divider
+   Common keys:  id, type, label, required, width:'half',
+                 placeholder, help, showIf(answers), keepOnRestart, sheetLabel
+   chips:        options[{ value, label, sheet, flag }], multiple, allowOther
+   number:       unit, min, max, step
+   upload:       maxFiles, accept, maxSizeMB
+
+   Text:  L(en, ja, es, zh, ko, fr). A plain string works for all languages.
+================================================================ */
+
+(function () {
+  const L = (en, ja, es, zh, ko, fr) => ({ en, ja, es, zh, ko, fr });
+
+  const year = new Date().getFullYear();
+  const quarters = [year - 1, year, year + 1].flatMap((y) =>
+    [1, 2, 3, 4].map((q) => ({ value: `Q${q} ${y}`, label: `Q${q} ${y}`, group: String(y) })));
+
+  window.SURVEY = {
+    id: 'usecase-sheet',
+    version: 5,
+    title: L('Use case sheet', '活用事例シート', 'Ficha de caso de uso', '使用案例表', '활용 사례 시트', 'Fiche de cas d’usage'),
+    heading: L('Beachside use case sheet', 'Beachside 活用事例シート', 'Ficha de caso de uso Beachside', 'Beachside 使用案例表', 'Beachside 활용 사례 시트', 'Fiche de cas d’usage Beachside'),
+    languages: ['ja', 'en', 'es', 'zh', 'ko', 'fr'],
+    defaultLanguage: 'auto',       // 'auto' = follow the browser, or a code like 'ja'
+    sheetLanguage: 'en',           // language used for answers written to the Sheet
+    markOptional: true,            // tag only the optional questions (most are required)
+
+    // Paste your Google Apps Script web app URL here (see README).
+    // Leave empty for demo mode (nothing is saved).
+    endpoint: '',
+    sheetName: 'Use cases',
+
+    thanksTitle: L('Thank you!', 'ありがとうございます！', '¡Gracias!', '谢谢！', '감사합니다!', 'Merci !'),
+    thanksText: L(
+      'Thanks for sharing this use case. It’s now with the Customer Success team.',
+      '事例を共有いただきありがとうございます。カスタマーサクセスチームに届きました。',
+      'Gracias por compartir este caso de uso. Ya lo tiene el equipo de Customer Success.',
+      '感谢分享此使用案例，客户成功团队已收到。',
+      '활용 사례를 공유해 주셔서 감사합니다. 고객 성공팀에 전달되었습니다.',
+      'Merci d’avoir partagé ce cas d’usage. L’équipe Customer Success l’a bien reçu.'),
+    anotherLabel: L('Add another use case', '別の事例を追加', 'Añadir otro caso', '再添加一个案例', '다른 사례 추가', 'Ajouter un autre cas'),
+
+    blocks: [
+      /* 担当者 · Contact */
+      { id: 'contact_name', type: 'text', width: 'half', required: true, keepOnRestart: true,
+        autocomplete: 'name', sheetLabel: 'Contact name',
+        label: L('Your name', '担当者名', 'Tu nombre', '你的姓名', '담당자 이름', 'Votre nom'),
+        placeholder: L('Jane Doe', '山田 花子', 'Ana García', '张伟', '김지민', 'Marie Dupont') },
+      { id: 'contact_email', type: 'email', width: 'half', required: true, keepOnRestart: true,
+        sheetLabel: 'Contact email',
+        label: L('Email', 'メールアドレス', 'Correo electrónico', '邮箱', '이메일', 'E-mail'),
+        placeholder: 'name@company.com' },
+
+      { type: 'divider' },
+
+      /* Brand */
+      { id: 'brand', type: 'text', width: 'half', required: true, keepOnRestart: true,
+        label: L('Brand', 'ブランド名', 'Marca', '品牌', '브랜드', 'Marque') },
+      { id: 'product', type: 'text', width: 'half', required: true,
+        label: L('Product', '製品名', 'Producto', '产品', '제품명', 'Produit') },
+
+      { type: 'divider' },
+
+      /* Channel */
+      { id: 'channel', type: 'chips', required: true, multiple: true,
+        label: L('Channel', 'チャネル', 'Canal', '渠道', '채널', 'Canal'),
+        options: [
+          { value: 'online', icon: 'globe', sheet: 'Online', label: L('Online', 'オンライン', 'Online', '线上', '온라인', 'En ligne') },
+          { value: 'offline', icon: 'store', sheet: 'Offline', label: L('Offline', 'オフライン', 'Offline', '线下', '오프라인', 'Hors ligne') },
+        ] },
+
+      /* Deliverable type */
+      { id: 'deliverable_type', type: 'chips', required: true, multiple: true, allowOther: true,
+        label: L('Deliverable type', '制作物タイプ', 'Tipo de entregable', '交付物类型', '제작물 유형', 'Type de livrable'),
+        options: [
+          { value: 'kv', sheet: 'KV', label: 'KV' },
+          { value: 'sub_visuals', sheet: 'Sub-visuals', label: L('Sub-visuals', 'サブビジュアル', 'Subvisuales', '辅助视觉', '서브 비주얼', 'Sous-visuels') },
+          { value: 'product_page', sheet: 'Product Page', label: L('Product page', '商品詳細ページ', 'Página de producto', '商品详情页', '상품 상세 페이지', 'Page produit') },
+          { value: 'banner', sheet: 'Banner', label: L('Banner', 'バナー', 'Banner', '广告横幅', '배너', 'Bannière') },
+          { value: 'texture', sheet: 'Texture visual', label: L('Texture visual', 'テクスチャービジュアル', 'Visual de textura', '质地视觉', '텍스처 비주얼', 'Visuel texture') },
+          { value: 'application', sheet: 'Application visual', label: L('Application visual', '塗布ビジュアル', 'Visual de aplicación', '上妆效果视觉', '발림 비주얼', 'Visuel d’application') },
+        ] },
+
+      /* Objective */
+      { id: 'objective', type: 'textarea', rows: 2,
+        label: L('Objective', '目的', 'Objetivo', '目的', '목적', 'Objectif'),
+        placeholder: L(
+          'e.g. Produce launch visuals for a new product, fast',
+          '例：新製品ローンチ用のビジュアルを短期間で制作',
+          'p. ej. Crear rápido los visuales de lanzamiento de un producto nuevo',
+          '例如：快速制作新品上市视觉',
+          '예: 신제품 출시용 비주얼을 빠르게 제작',
+          'ex. Produire rapidement les visuels de lancement d’un nouveau produit') },
+
+      /* Usage type */
+      { id: 'usage_type', type: 'chips', required: true, multiple: true, allowOther: true,
+        label: L('Usage type', '用途', 'Tipo de uso', '用途', '용도', 'Type d’usage'),
+        options: [
+          { value: 'campaign', sheet: 'Campaign', label: L('Campaign', 'キャンペーン', 'Campaña', '营销活动', '캠페인', 'Campagne') },
+          { value: 'always_on', sheet: 'Always-on', label: L('Always-on', '常設', 'Permanente', '常态', '상시', 'Permanent') },
+        ] },
+
+      { type: 'divider' },
+
+      /* Team + complexity */
+      { id: 'user_profile', type: 'chips', required: true, multiple: true, allowOther: true,
+        label: L('User profile', '制作者のプロフィール', 'Perfil del usuario', '制作者角色', '제작자 프로필', 'Profil de l’utilisateur'),
+        options: [
+          { value: 'producer', sheet: 'Producer', label: L('Producer', 'プロデューサー', 'Productor', '制片', '프로듀서', 'Producteur') },
+          { value: 'designer', sheet: 'Designer', label: L('Designer', 'デザイナー', 'Diseñador', '设计师', '디자이너', 'Designer') },
+          { value: 'marketing', sheet: 'Marketing', label: L('Marketing', 'マーケティング', 'Marketing', '市场营销', '마케팅', 'Marketing') },
+        ] },
+      { id: 'complexity', type: 'chips', required: true, sheetLabel: 'Project complexity',
+        label: L('Project complexity', 'プロジェクトの難易度', 'Complejidad del proyecto', '项目难度', '프로젝트 난이도', 'Complexité du projet'),
+        options: [
+          { value: 'low', sheet: 'Low', label: L('Low', '低', 'Baja', '低', '낮음', 'Faible') },
+          { value: 'medium', sheet: 'Medium', label: L('Medium', '中', 'Media', '中', '보통', 'Moyenne') },
+          { value: 'high', sheet: 'High', label: L('High', '高', 'Alta', '高', '높음', 'Élevée') },
+        ] },
+
+      { type: 'divider' },
+
+      /* Time */
+      { id: 'deliverables', type: 'number', required: true, min: 0, step: 1, start: 1,
+        sheetLabel: 'Visuals delivered',
+        label: L('Number of visuals delivered', '納品したビジュアル数', 'Número de visuales entregados', '交付视觉数量', '납품한 비주얼 수', 'Nombre de visuels livrés'),
+        unit: L('visuals', '点', 'visuales', '张', '개', 'visuels') },
+      { id: 'hours_with', type: 'number', required: true, width: 'half', min: 0, step: 0.5, start: 1,
+        sheetLabel: 'Workhours with Beachside',
+        label: L('Workhours with Beachside', 'Beachside使用時の作業時間', 'Horas de trabajo con Beachside', '使用 Beachside 的工时', 'Beachside 사용 시 작업 시간', 'Heures de travail avec Beachside'),
+        unit: L('hours', '時間', 'horas', '小时', '시간', 'heures') },
+      { id: 'hours_without', type: 'number', required: true, width: 'half', min: 0, step: 0.5, start: 1,
+        sheetLabel: 'Workhours without Beachside',
+        label: L('Workhours without Beachside', 'Beachside未使用時の作業時間', 'Horas de trabajo sin Beachside', '不使用 Beachside 的工时', 'Beachside 미사용 시 작업 시간', 'Heures de travail sans Beachside'),
+        unit: L('hours', '時間', 'horas', '小时', '시간', 'heures') },
+      { id: 'time_saved', type: 'stat', icon: 'clock', sheetLabel: 'Workhours saved',
+        emptyText: L(
+          'Add both times to see how much you saved',
+          '両方の時間を入れると、短縮時間が表示されます',
+          'Añade ambos tiempos para ver cuánto ahorraste',
+          '填写两个时间即可查看节省了多少',
+          '두 시간을 모두 입력하면 절약한 시간이 표시됩니다',
+          'Indiquez les deux durées pour voir le temps gagné'),
+        compute(a) {
+          const w = a.hours_with, wo = a.hours_without;
+          if (w == null || wo == null || wo <= 0) return null;
+          const saved = Math.round((wo - w) * 10) / 10;
+          if (saved <= 0) {
+            return { raw: saved,
+              value: L('No time saved', '短縮なし', 'Sin ahorro de tiempo', '没有节省时间', '절약된 시간 없음', 'Aucun gain de temps'),
+              label: L('That’s useful feedback too', 'それも大切なフィードバックです', 'También es un comentario útil', '这也是有价值的反馈', '이것도 소중한 피드백입니다', 'C’est aussi un retour utile') };
+          }
+          // Speed-up vs. the time it took WITH Beachside: 8h → 2h = 300% faster (can exceed 100%)
+          const value = L(`${saved} workhour${saved === 1 ? '' : 's'} saved`, `${saved}時間 短縮`, `${saved} h de trabajo ahorradas`, `节省 ${saved} 工时`, `${saved}시간 절약`, `${saved} h de travail gagnées`);
+          if (w <= 0) return { raw: saved, value };
+          const pct = Math.round(((wo - w) / w) * 100);
+          return {
+            raw: saved,
+            value,
+            label: L(`${pct}% faster`, `${pct}% 速く制作`, `${pct}% más rápido`, `快了 ${pct}%`, `${pct}% 더 빠르게`, `${pct} % plus rapide`),
+          };
+        } },
+
+      { type: 'divider' },
+
+      /* Launch */
+      { id: 'market', type: 'chips', required: true, multiple: true, allowOther: true,
+        label: L('Market / country', '市場・国', 'Mercado / país', '市场 / 国家', '시장 / 국가', 'Marché / pays'),
+        options: [
+          { value: 'jp', flag: 'jp', sheet: 'Japan', label: L('Japan', '日本', 'Japón', '日本', '일본', 'Japon') },
+          { value: 'eu', flag: 'eu', sheet: 'Europe', label: L('Europe', 'ヨーロッパ', 'Europa', '欧洲', '유럽', 'Europe') },
+          { value: 'sea', flag: 'sea', sheet: 'Southeast Asia', label: L('Southeast Asia', '東南アジア', 'Sudeste Asiático', '东南亚', '동남아시아', 'Asie du Sud-Est') },
+          { value: 'global', flag: 'global', sheet: 'Global', label: L('Global', 'グローバル', 'Global', '全球', '글로벌', 'International') },
+        ] },
+      { id: 'launch', type: 'select', required: true, allowOther: true,
+        placeholder: L('Select a quarter', '時期を選択', 'Elige un trimestre', '请选择季度', '분기를 선택하세요', 'Choisissez un trimestre'),
+        label: L('Launch', '公開時期', 'Lanzamiento', '上线时间', '공개 시기', 'Lancement'),
+        otherPlaceholder: L('e.g. Q3 2025', '例：2025年 Q3', 'p. ej. Q3 2025', '例如：2025 年第三季度', '예: 2025년 3분기', 'ex. T3 2025'),
+        options: quarters },
+      { id: 'permission_to_share', type: 'chips', required: true, sheetLabel: 'Permission to share',
+        label: L('Can we share this case?', '事例共有の許可', '¿Podemos compartir este caso?', '可以分享此案例吗？', '이 사례를 공유해도 될까요?', 'Pouvons-nous partager ce cas ?'),
+        help: L(
+          'May we use it as an external case study?',
+          '社外向けの事例紹介に使用してもよいか',
+          '¿Podemos usarlo como caso de estudio externo?',
+          '我们可以将其作为对外案例展示吗？',
+          '외부 사례로 소개해도 될까요?',
+          'Pouvons-nous l’utiliser comme étude de cas externe ?'),
+        options: [
+          { value: 'yes', sheet: 'Yes', label: L('Yes', '可', 'Sí', '可以', '예', 'Oui') },
+          { value: 'no', sheet: 'No', label: L('No', '不可', 'No', '不可以', '아니요', 'Non') },
+        ] },
+
+      { type: 'divider' },
+
+      /* Images */
+      // maxTotalMB: Google Apps Script takes ~50 MB per request; files are sent as base64 (+33%), so ~35 MB of images.
+      { id: 'final_images', type: 'upload', required: true, maxFiles: 10, maxTotalMB: 35,
+        label: L('Final image(s)', '最終画像', 'Imágenes finales', '最终图片', '최종 이미지', 'Image(s) finale(s)'),
+        help: L(
+          'Approved final images. JPEG or PNG preferred, up to 35 MB in total.',
+          '承認済みの最終画像。JPEG・PNG推奨、合計35MBまで。',
+          'Imágenes finales aprobadas. Preferible JPEG o PNG, hasta 35 MB en total.',
+          '已批准的最终图片。建议使用 JPEG 或 PNG，总计不超过 35 MB。',
+          '승인된 최종 이미지. JPEG 또는 PNG 권장, 총 35MB까지.',
+          'Images finales validées. JPEG ou PNG de préférence, 35 Mo maximum au total.') },
+    ],
+  };
+})();
+
+window.SURVEY.logo = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTA5MCIgaGVpZ2h0PSIxOTEiIHZpZXdCb3g9IjAgMCAxMDkwIDE5MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTk5NSAxMTQuMTcxQzk5NSA4Ny44NzkxIDEwMTEuMzQgNjQuMDI4MyAxMDQyLjE0IDY0LjAyODNDMTA3Mi4zNyA2NC4wMjgzIDEwODguMzQgODYuNTY0NSAxMDg4LjE1IDExMC43OTFDMTA4OC4xNSAxMTQuNTQ3IDEwODcuNzcgMTE5LjA1NCAxMDg3Ljc3IDExOS4wNTRIMTAxNS4yOEMxMDE3LjE2IDEzNi44OTUgMTAyNy44NyAxNDcuMDM3IDEwNDMuNjQgMTQ3LjAzN0MxMDU1LjY2IDE0Ny4wMzcgMTA2NS4yNCAxNDEuNDAzIDEwNjcuNDkgMTMxLjQ0OUgxMDg3LjU5QzEwODQuMjEgMTUyLjY3MSAxMDY2LjM2IDE2NC41MDIgMTA0My4wOCAxNjQuNTAyQzEwMTIuMjggMTY0LjUwMiA5OTUgMTQwLjY1MSA5OTUgMTE0LjE3MVpNMTAxNi4yMiAxMDIuOTAzSDEwNjYuMThDMTA2NS4yNCA4OS43NTcxIDEwNTYuNzkgODAuMTc5MiAxMDQyLjE0IDgwLjE3OTJDMTAyOC40MyA4MC4xNzkyIDEwMTkuMjMgODguNjMwMyAxMDE2LjIyIDEwMi45MDNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNOTMyLjU3NSAxNjQuNTAyQzkwMy4yNzggMTY0LjUwMiA4ODYgMTQzLjQ2OSA4ODYgMTE0LjE3MkM4ODYgODQuODc0NiA5MDMuNDY2IDY0LjAyODcgOTMyLjE5OSA2NC4wMjg3Qzk0NC41OTQgNjQuMDI4NyA5NTYuMDUgNjkuNjYyNyA5NjEuODcyIDc3LjkyNlYyNi4wOTI4SDk4Mi4zNDJWMTYzSDk2MS44NzJWMTUwLjQxN0M5NTcuNTUyIDE1OC4zMDUgOTQ1LjkwOSAxNjQuNTAyIDkzMi41NzUgMTY0LjUwMlpNOTM1LjIwNCAxNDYuNjYxQzk1MS45MTggMTQ2LjY2MSA5NjMuMzc0IDEzMy43MDMgOTYzLjM3NCAxMTQuMTcyQzk2My4zNzQgOTQuNjQwMyA5NTEuOTE4IDgxLjg2OTggOTM1LjIwNCA4MS44Njk4QzkxOC4zMDIgODEuODY5OCA5MDcuMDM0IDk0LjY0MDMgOTA3LjAzNCAxMTQuMTcyQzkwNy4wMzQgMTMzLjUxNSA5MTguMzAyIDE0Ni42NjEgOTM1LjIwNCAxNDYuNjYxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTg1MS45MzkgMTYzVjY1LjUzMTFIODcyLjQwOVYxNjNIODUxLjkzOVpNODUxIDI2LjA5MjhIODczLjcyNFY0OS4xOTI0SDg1MVYyNi4wOTI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTc5OC42OTIgMTY0LjUwMkM3NzQuMjc4IDE2NC41MDIgNzU3LjkzOSAxNTAuMDQxIDc1NyAxMjkuOTQ3SDc3Ny4wOTVDNzc3LjY1OCAxMzguMzk4IDc4NS45MjEgMTQ2Ljg0OSA3OTguNjkyIDE0Ni44NDlDODA5LjM5NyAxNDYuODQ5IDgxNi43MjEgMTQxLjc3OCA4MTYuNzIxIDEzNS4wMTdDODE2LjcyMSAxMjguNDQ0IDgxMi4wMjYgMTI1LjI1MiA4MDQuNzAyIDEyMy41NjFMNzg4LjU1MSAxMTkuODA1Qzc3NC4yNzggMTE2LjYxMyA3NjEuMzE5IDEwOS42NjQgNzYxLjMxOSA5MS40NDczQzc2MS4zMTkgNzYuMjM1NCA3NzUuMjE3IDY0LjAyODMgNzk2LjgxNCA2NC4wMjgzQzgxNy40NzIgNjQuMDI4MyA4MzMuMjQ3IDc1LjQ4NDIgODM1LjY4OSA5NC4yNjQ0SDgxNS41OTRDODE0LjQ2NyA4NS42MjU1IDgwNi4wMTYgODAuNzQyNyA3OTYuODE0IDgwLjc0MjdDNzg3Ljk4NyA4MC43NDI3IDc4MS43OSA4NC44NzQzIDc4MS43OSA5MS40NDczQzc4MS43OSA5Ni43MDU4IDc4Ni4yOTcgMTAwLjA4NiA3OTMuMjQ2IDEwMS43NzZMODA5LjM5NyAxMDUuMzQ1QzgyNC45ODQgMTA4LjcyNSA4MzcuNTY3IDExNC45MjMgODM3LjU2NyAxMzQuNDU0QzgzNy41NjcgMTUxLjM1NiA4MjIuMTY3IDE2NC41MDIgNzk4LjY5MiAxNjQuNTAyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTY1NyAxNjNWMjYuMDkyOEg2NzcuNDdWODIuMDU3NkM2ODQuNDE5IDcwLjk3NzMgNjk1Ljg3NSA2NC4wMjg3IDcwOS43NzIgNjQuMDI4N0M3MzAuNjE4IDY0LjAyODcgNzQ0Ljg5MSA3Ny43MzgyIDc0NC44OTEgOTguNzcyVjE2M0g3MjQuNjA5VjEwMy4yNzlDNzI0LjYwOSA5MS4wNzIxIDcxNi43MjEgODIuNDMzMiA3MDQuMzI2IDgyLjQzMzJDNjg3LjYxMiA4Mi40MzMyIDY3Ny40NyA5Ni43MDYxIDY3Ny40NyAxMjAuMTgxVjE2M0g2NTdaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNjAzLjA3NyAxNjQuNTAyQzU3NC43MTkgMTY0LjUwMiA1NTUgMTQ0LjIyIDU1NSAxMTQuMTcxQzU1NSA4NC4zMTA5IDU3NC43MTkgNjQuMDI4MyA2MDMuMDc3IDY0LjAyODNDNjI2LjE3NyA2NC4wMjgzIDY0My42NDIgNzYuNjExIDY0Ny4wMjMgMTAwLjY1SDYyNi45MjhDNjI0Ljg2MiA4OS41NjkzIDYxNS40NzIgODEuODY5NSA2MDMuNDUzIDgxLjg2OTVDNTg2LjczOCA4MS44Njk1IDU3NS44NDYgOTQuNjQgNTc1Ljg0NiAxMTQuMTcxQzU3NS44NDYgMTMzLjg5IDU4Ni45MjYgMTQ2LjY2MSA2MDMuNDUzIDE0Ni42NjFDNjE1LjY2IDE0Ni42NjEgNjI0LjY3NCAxMzkuNTI1IDYyNi45MjggMTI3LjEzSDY0Ny4wMjNDNjQzLjA3OSAxNTIuNDgzIDYyNS45ODkgMTY0LjUwMiA2MDMuMDc3IDE2NC41MDJaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNNDg5LjYxNiAxNjQuNTAyQzQ2OS44OTcgMTY0LjUwMiA0NTYgMTUzLjA0NiA0NTYgMTM2LjUyQzQ1NiAxMTkuNjE4IDQ2OC4yMDcgMTA5LjEwMSA0ODkuNDI5IDEwNi4yODRMNTEwLjI3NSAxMDMuNDY3QzUxNS45MDkgMTAyLjcxNSA1MTguNzI2IDEwMC4wODYgNTE4LjcyNiA5NS4zOTEyQzUxOC43MjYgODYuOTQwMSA1MTEuMDI2IDgwLjM2NyA0OTguMjU1IDgwLjM2N0M0ODYuNDI0IDgwLjM2NyA0NzcuNzg1IDg2LjM3NjcgNDc2Ljg0NiA5Ny4yNjkySDQ1Ni43NTFDNDU5LjAwNSA3Ni45ODY2IDQ3NC41OTIgNjQuMDI4MyA0OTguMjU1IDY0LjAyODNDNTIzLjIzMyA2NC4wMjgzIDUzOS4xOTYgNzguMzAxMiA1MzkuMTk2IDEwMC4wODZWMTM4Ljc3M0M1MzkuMTk2IDE0NC40MDcgNTQxLjYzNyAxNDYuNDczIDU0NS41ODEgMTQ2LjQ3M0M1NDYuODk2IDE0Ni40NzMgNTQ4Ljc3NCAxNDYuMDk4IDU0OC43NzQgMTQ2LjA5OFYxNjNDNTQ4Ljc3NCAxNjMgNTQzLjg5MSAxNjQuMTI3IDUzOS4xOTYgMTY0LjEyN0M1MjkuMDU1IDE2NC4xMjcgNTIxLjkxOCAxNTkuMjQ0IDUyMS4xNjcgMTQ4LjcyN0M1MTYuNDcyIDE1OC40OTIgNTA0LjI2NSAxNjQuNTAyIDQ4OS42MTYgMTY0LjUwMlpNNDkyLjgwOSAxNDguNTM5QzUwOS41MjMgMTQ4LjUzOSA1MTkuMjg5IDEzNi44OTUgNTE5LjI4OSAxMjAuMTgxVjExNi42MTNMNDkyLjgwOSAxMjAuOTMyQzQ4MS45MTcgMTIyLjYyMiA0NzYuNDcgMTI3LjUwNSA0NzYuNDcgMTM1Ljc2OEM0NzYuNDcgMTQzLjI4MSA0ODMuMDQzIDE0OC41MzkgNDkyLjgwOSAxNDguNTM5WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM1MyAxMTQuMTcxQzM1MyA4Ny44NzkxIDM2OS4zMzkgNjQuMDI4MyA0MDAuMTM4IDY0LjAyODNDNDMwLjM3NCA2NC4wMjgzIDQ0Ni4zMzcgODYuNTY0NSA0NDYuMTUgMTEwLjc5MUM0NDYuMTUgMTE0LjU0NyA0NDUuNzc0IDExOS4wNTQgNDQ1Ljc3NCAxMTkuMDU0SDM3My4yODNDMzc1LjE2MSAxMzYuODk1IDM4NS44NjUgMTQ3LjAzNyA0MDEuNjQxIDE0Ny4wMzdDNDEzLjY2IDE0Ny4wMzcgNDIzLjIzOCAxNDEuNDAzIDQyNS40OTEgMTMxLjQ0OUg0NDUuNTg2QzQ0Mi4yMDYgMTUyLjY3MSA0MjQuMzY1IDE2NC41MDIgNDAxLjA3NyAxNjQuNTAyQzM3MC4yNzggMTY0LjUwMiAzNTMgMTQwLjY1MSAzNTMgMTE0LjE3MVpNMzc0LjIyMiAxMDIuOTAzSDQyNC4xNzdDNDIzLjIzOCA4OS43NTcxIDQxNC43ODcgODAuMTc5MiA0MDAuMTM4IDgwLjE3OTJDMzg2LjQyOSA4MC4xNzkyIDM3Ny4yMjYgODguNjMwMyAzNzQuMjIyIDEwMi45MDNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjQ2IDE2M1YyNy41OTUySDI5Ni43MDZDMzIyLjA2IDI3LjU5NTIgMzM4LjU4NiAzOS44MDIzIDMzOC41ODYgNjIuMzM4NUMzMzguNTg2IDc0LjU0NTYgMzMxLjgyNSA4NC4zMTEzIDMyMS40OTYgODguODE4NUMzMzUuNTgxIDk0LjA3NjkgMzQ0Ljc4NCAxMDUuNzIxIDM0NC43ODQgMTIzLjE4NkMzNDQuNzg0IDE0OS4xMDMgMzI3LjMxOCAxNjMgMjk4Ljk2IDE2M0gyNDZaTTI5NS4yMDQgMTQzLjY1N0MzMTMuNDIxIDE0My42NTcgMzIyLjYyMyAxMzYuMzMyIDMyMi42MjMgMTIyLjI0N0MzMjIuNjIzIDEwOC4zNSAzMTMuNDIxIDEwMC42NSAyOTUuMjA0IDEwMC42NUgyNjcuNzg1VjE0My42NTdIMjk1LjIwNFpNMjk0LjI2NSA4MS42ODJDMzA5LjEwMSA4MS42ODIgMzE2LjYxMyA3NS4yOTY4IDMxNi42MTMgNjMuODQwOUMzMTYuNjEzIDUyLjM4NSAzMDguOTE0IDQ1LjgxMiAyOTQuMDc3IDQ1LjgxMkgyNjcuNzg1VjgxLjY4MkgyOTQuMjY1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE4OC4zMDggMTEyLjkyNUMxNzkuOTA4IDE1Ni44MjIgMTQxLjIzOCAxOTAgOTQuODAxMSAxOTBDNzMuMDcyMiAxOTAgNTMuMDQzNyAxODIuNzM1IDM3LjAyMTMgMTcwLjUwN0g1Ni4yNTZDNzcuMDAzNCAxNzAuNTA3IDk2Ljg3ODcgMTYyLjE3NyAxMTEuNDA1IDE0Ny4zOTRMMTQwLjUyMSAxMTcuNzYyQzE0My41NjEgMTE0LjY2OCAxNDcuNzIxIDExMi45MjUgMTUyLjA2NCAxMTIuOTI1SDE4OC4zMDhaTTE4OC43ODIgNzkuNzY0MkMxODkuNTgzIDg0LjcyNDcgMTkwIDg5LjgxMzggMTkwIDk1SDE1Mi4wNjRDMTQyLjg5NiA5NSAxMzQuMTE0IDk4LjY4MDYgMTI3LjY5NiAxMDUuMjEzTDk4LjU3OSAxMzQuODQ1Qzg3LjQzMTMgMTQ2LjE5IDcyLjE3ODMgMTUyLjU4MyA1Ni4yNTYgMTUyLjU4M0gxOS4wNzc3QzE1LjQ0NzEgMTQ3LjgzNSAxMi4yNTQ1IDE0Mi43MzcgOS41NjAzMiAxMzcuMzQ3SDQ4LjM3MDRDNjUuMjU3OCAxMzcuMzQ3IDgxLjQzNTQgMTMwLjU2NyA5My4yNTg4IDExOC41MzRMMTI1LjU0NCA4NS42NzY3QzEyOS4yNiA4MS44OTUgMTM0LjM0NCA3OS43NjQyIDEzOS42NTIgNzkuNzY0MkgxODguNzgyWk0xNzYuNzM4IDQ2LjYwMzhDMTc5LjYwMyA1MS40MjQyIDE4Mi4wNTMgNTYuNTE5MSAxODQuMDQgNjEuODM5NkgxMzkuNjUyQzEyOS41MTkgNjEuODM5NiAxMTkuODEzIDY1LjkwNzcgMTEyLjcxOSA3My4xMjczTDgwLjQzMzIgMTA1Ljk4NEM3MS45ODggMTE0LjU3OSA2MC40MzI4IDExOS40MjIgNDguMzcwNCAxMTkuNDIySDIuNzc3NjNDMS40NjY0OSAxMTQuNDkgMC41NDI5MTUgMTA5LjM5OSAwLjA0MTY2IDEwNC4xODZINDEuMzE5N0M1My4zODIyIDEwNC4xODYgNjQuOTM3OCA5OS4zNDM0IDczLjM4MyA5MC43NDg2TDEwNi43MjUgNTYuODE2M0MxMTMuMTQzIDUwLjI4NDMgMTIxLjkyNSA0Ni42MDM4IDEzMS4wOTMgNDYuNjAzOEgxNzYuNzM4Wk05NC44MDExIDBDMTIxLjUyMiAwIDE0NS42NzIgMTAuOTg2MyAxNjIuOTYyIDI4LjY3OTJIMTMxLjA5M0MxMTcuMSAyOC42NzkyIDEwMy42OTYgMzQuMjk3IDkzLjg5OTUgNDQuMjY2OUw2MC41NTc5IDc4LjE5ODhDNTUuNDkwNyA4My4zNTU3IDQ4LjU1NzIgODYuMjYxOCA0MS4zMTk3IDg2LjI2MThIMEM0LjQyMDQzIDM3Ljg5MDcgNDUuMTc2NCAwIDk0LjgwMTEgMFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=';
+window.SURVEY.endpoint = '';
+window.SURVEY.allowDownload = false;
+
+window.BeachsideForms.start(window.SURVEY);
+</script>
+
+</body></html>

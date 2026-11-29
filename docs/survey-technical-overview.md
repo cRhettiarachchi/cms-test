@@ -1,0 +1,42 @@
+# Beachside survey implementation and deployment
+
+**Deployment record, 29 November 2026.** The rehearsal runs one Next.js application on ECS Fargate in a personal AWS account in Tokyo (`ap-northeast-1`). Customer Success (CS) authors surveys in Payload. Respondents use a signed-out, mobile-friendly page in the same app. The published Beachside use case sheet is form **4**, with 17 questions in English and Japanese. The rehearsal endpoint accepts traffic from the configured operator IPv4 address. [English form](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/4?locale=en) · [Japanese form](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/4?locale=ja)
+
+## Architecture
+
+| Layer | Implementation |
+| --- | --- |
+| Application | Node.js 24.22.3, Next.js 16.4.6 App Router, React 19.2.9 and TypeScript. The staff UI, REST API and respondent page ship in the same container. |
+| Content and staff access | Payload CMS 3.94.2 supplies account authentication, collection APIs, the admin UI, and draft and version storage. Its official Form Builder supplies the forms and submissions collections. Lexical stores rich-text content such as section text and confirmation messages. |
+| Persistence | Development defaults to SQLite. The deployed task uses private RDS PostgreSQL over TLS with certificate verification. PostgreSQL stores users, form definitions and versions, answer records, media metadata and file relationships. |
+| File storage | The Payload S3 adapter writes respondent uploads under `media/` and JSON import files under `media/form-imports/` in a private bucket. The app can use disk in local development. A signed-in staff account is required to read media through Payload. |
+
+The package manifest pins the framework and plugin versions. The Payload configuration defines the adapters, collections, hooks and access rules. [Package manifest](../demo/package.json) · [Payload configuration](../demo/src/payload.config.ts) · [Form Builder documentation](https://payloadcms.com/docs/plugins/form-builder)
+
+## Authoring, publishing and responding
+
+1. **Create a form.** Staff can create or duplicate a form in **Forms**, or open **⋯ → Import Forms** and upload a JSON array. The official import plugin has been restricted to creating forms. A custom hook forces imported records into draft status and preserves translations nested inside blocks and choice lists. Staff preview the import, review the draft, and publish it. [Import customization](../demo/src/form-import.ts) · [Importable bilingual definition](../demo/fixtures/use-case-sheet.json)
+2. **Share the selected language.** The editor’s Preview action generates `/forms/<id>?locale=en` or `?locale=ja`. The server selects a published record with access checks enabled. An explicit locale overrides the browser preference. Without one, the app uses a supported browser language and defaults to English. Missing translated content can fall back to the other language. Respondents can switch languages while keeping their answers. [Locale resolution](../demo/src/survey-locale.ts) · [Published-form route](../demo/src/app/%28site%29/forms/%5Bid%5D/page.tsx)
+3. **Submit and review.** The browser posts multipart data to `/api/form-submissions?locale=<language>`. The `_payload` part carries the form ID and field/value answers. Each attachment uses its question’s field name. Payload saves the submission, links each upload to that question, and serves staff review at `/admin/collections/form-submissions`. Ordinary public reads of submissions and media are denied. [Respondent renderer](../demo/src/app/%28site%29/forms/%5Bid%5D/respondent-form.tsx) · [Hosted verification](../DEPLOYMENT_HANDOFF.md)
+
+## What Beachside customized
+
+| Area | Behavior and engineering boundary |
+| --- | --- |
+| Survey controls | CS can configure chip selectors, multiple choices, “Other” text, a rolling quarter picker, numeric steppers and units, half-width rows, dividers and an image gallery. Option values can be stored independently of translated labels. A new interaction type requires a schema and renderer change. [Field definitions](../demo/src/survey-fields.ts) |
+| Progress and calculations | Optional questions count toward progress, numeric zero counts as answered, and a multi-file question counts once. The counter excludes dividers, messages and the calculated result. The time-saved block references two named inputs and derives the result in the browser. Treat that submitted calculation as respondent input for reporting until it is recomputed on the server. [Calculation and serialization](../demo/src/app/%28site%29/forms/%5Bid%5D/survey-progress.ts) |
+| Uploads | Form 4 permits up to 10 images totaling 35 MiB. The gallery can resize large JPEG, PNG and WebP images before sending. A server hook checks gallery count, aggregate bytes and permitted MIME type or filename extension. File bytes currently pass through the app on their way to S3. [Upload control](../demo/src/app/%28site%29/forms/%5Bid%5D/survey-upload.tsx) · [Server-side gallery checks](../demo/src/survey-upload-limits.ts) |
+| Presentation and localization | The public React renderer implements the Beachside design, responsive layout, localized controls, progress and confirmation. Payload manages the English and Japanese content and staff interface. [Desktop example](beachside-desktop.png) · [Mobile example](beachside-mobile.png) |
+
+## How the rehearsal was deployed
+
+The rehearsal used an operator-run Docker and AWS CLI release. The company CI/CD workflow described in the production recommendation is a proposed next step.
+
+1. **Provision durable resources.** CloudFormation defined the private PostgreSQL instance and deployment/service roles. The database bootstrap gave the application its own login. The app uses a private S3 bucket and Secrets Manager entries for its database password and Payload signing key. Keeping the signing key across revisions preserves the application’s authentication configuration. [Database stack](../infra/survey-postgres.yaml) · [Database bootstrap](../infra/survey-postgres-bootstrap.sql) · [Deployment roles](../infra/survey-ecs-access.yaml)
+2. **Build and publish one image.** A multi-stage Docker build installed locked dependencies with `npm ci`, built Next.js in standalone mode, and copied the server, static assets and RDS CA bundle into a non-root ARM64 runtime. The release was tagged with the signed source commit and pushed to private ECR. The deployment selected the resulting manifest digest explicitly. [Dockerfile](../demo/Dockerfile)
+3. **Roll out through CloudFormation.** Updating the workload stack’s `ImageDigest` registered a new task definition and rolled the ECS service. The rehearsal uses one 0.5-vCPU, 1-GiB task, a managed ECS Gateway HTTPS endpoint, an operator-only ingress rule, a health check on `/api/users/init`, CloudWatch logs and the ECS deployment circuit breaker. Payload applies the checked-in PostgreSQL migrations on initialization. A content migration published this bilingual sheet alongside existing surveys. Fresh databases seed the fixture only when Forms is empty. [ECS stack](../infra/survey-ecs.yaml) · [Content migration](../demo/src/migrations-postgres/20261129_102400_publish_beachside_sheet.ts)
+4. **Verify the release.** The workload stack reached `UPDATE_COMPLETE` and ECS reported one running task on revision **6** with a completed rollout. The recorded signed source is `cfd248f7064ed626d6540ff43053ee99be774038` and the deployed digest is `sha256:6842ccb11a598a9f05f26c2b9f103cf5dde3e06890006c4d21d321232987fac3`. The template’s checked-in default still points to revision 5’s image. Pass the intended digest explicitly on recreation. The release handoff records checks of both form 4 translations and preservation of the existing forms. [Release evidence and commands](../DEPLOYMENT_HANDOFF.md)
+
+## Current limits
+
+The public URL identifies the form and serves its current publication. A response references the form ID. Immutable revision links, a submission-to-revision record, a close-intake workflow, six-language coverage and private Google Sheets delivery remain product work. The current configuration also groups staff into one authenticated population. These limits inform the [CMS proposal](survey-cms-proposal.md) and [Beachside production deployment recommendation](survey-production-deployment.md).
