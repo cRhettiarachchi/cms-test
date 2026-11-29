@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { buildConfig, type RequiredDataFromCollectionSlug } from 'payload'
 import formTemplates from '../fixtures/use-case-sheet.json'
+import { formImport } from './form-import'
 import { migrations as sqliteMigrations } from './migrations'
 import { migrations as postgresMigrations } from './migrations-postgres'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -59,11 +60,15 @@ export default buildConfig({
         admin: { preview: (doc) => doc.id && doc._status === 'published' ? '/forms/' + doc.id : null },
       },
     }),
+    formImport,
     s3Storage({
       enabled: Boolean(s3Bucket),
       alwaysInsertFields: true,
       bucket: s3Bucket ?? '',
-      collections: { media: { prefix: 'media' } },
+      collections: {
+        media: { prefix: 'media' },
+        imports: { prefix: 'media/form-imports' },
+      },
       config: { region: process.env.AWS_REGION },
     }),
   ],

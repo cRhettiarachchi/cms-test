@@ -5,6 +5,7 @@ node_modules/
 *.sqlite
 *.sqlite-*
 uploads/
+form-imports/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
