@@ -1,5 +1,6 @@
 import * as migration_20261127_130539_initial_postgres from './20261127_130539_initial_postgres';
 import * as migration_20261129_074316_form_import from './20261129_074316_form_import';
+import * as migration_20261129_092935_form_locales from './20261129_092935_form_locales';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261129_074316_form_import.up,
     down: migration_20261129_074316_form_import.down,
-    name: '20261129_074316_form_import'
+    name: '20261129_074316_form_import',
+  },
+  {
+    up: migration_20261129_092935_form_locales.up,
+    down: migration_20261129_092935_form_locales.down,
+    name: '20261129_092935_form_locales'
   },
 ];
