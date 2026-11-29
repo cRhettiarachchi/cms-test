@@ -8,7 +8,7 @@ Parameters:
     AllowedPattern: '((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
   ImageDigest:
     Type: String
-    Default: sha256:fcfea07e0caf55406ce94a76cf225a677e52006fb0f7ec55f13a8a86e79a26ad
+    Default: sha256:cf158de13ab56eac7823ae29dd6a3c7898a1a0e3b5656f3f647485faab42c35c
     AllowedPattern: 'sha256:[0-9a-f]{64}'
   VpcId:
     Type: AWS::EC2::VPC::Id

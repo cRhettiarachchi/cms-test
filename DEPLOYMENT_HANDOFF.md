@@ -1,11 +1,11 @@
 # Beachside survey deployment handoff
 
-**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the respondent design release. Service `beachside-survey` serves published forms from ARM64 task definition revision 3. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
+**29 November 2026 · ECS Fargate rehearsal live in Tokyo.** Stack `beachside-survey-ecs` reached `UPDATE_COMPLETE` for the English and Japanese admin release. Service `beachside-survey` serves published forms from ARM64 task definition revision 4. The HTTPS gateway accepts requests from the operator's configured IPv4 address. [Survey](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/forms/1) · [Staff admin](https://be-d587df6e406c415297fa54a0a32db3f0.ecs.ap-northeast-1.on.aws/admin)
 
-The running image matches the immutable ECR release for signed source commit `9059e14dc114d38076f51545aa26a799113f5b88`.
+The running image matches the immutable ECR release for signed source commit `b3133472f85f3d4f1e9f245ca478d772ab9bb564`.
 
 ```text
-977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:fcfea07e0caf55406ce94a76cf225a677e52006fb0f7ec55f13a8a86e79a26ad
+977324179069.dkr.ecr.ap-northeast-1.amazonaws.com/beachside-survey@sha256:cf158de13ab56eac7823ae29dd6a3c7898a1a0e3b5656f3f647485faab42c35c
 ```
 
 ## Goal and definition of done
@@ -15,6 +15,8 @@ Deploy the Next.js and Payload survey to the personal AWS account in Tokyo using
 The product goal is for Customer Success to publish another survey without an engineering deployment. Signed-out respondents can submit answers and files, and staff can review each file against its question. A later integration should write one row per submission to a private Google Sheet. [Original requirements and architecture](HANDOFF.md)
 
 ## What is ready
+
+**English and Japanese form editing.** Open a form in the staff admin, use **Locale** to select **English** or **日本語 (ja)**, and save the translated title, question labels, choices and confirmation message. Staff can also select the language of the admin interface in their account preferences. English is the default content language and supplies missing translations. The migration copies existing form content and version history to English. PostgreSQL retains the previous English columns and synchronizes them during rolling releases.
 
 **JSON form import.** Staff open **Forms → ⋯ → Import Forms**, choose a JSON array shaped like the sample, review the preview, and click **Start Import**. The importer creates drafts, including when the file specifies a published status. [Example JSON](demo/fixtures/use-case-sheet.json)
 
